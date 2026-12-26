@@ -1,0 +1,361 @@
+/* The Fitness dashboard. Its lists are drawn in the browser, so these rules can't be scoped to a component. */
+.dash {
+  max-width: var(--wrap-doc);
+  margin: 0 auto;
+  padding: var(--top) var(--gutter) 4.5rem;
+}
+
+.dash-in {
+  max-width: 36rem;
+}
+
+/* Lifts: a drum of names, a toothed edge, and the best of the one in the middle. */
+.dash .lifts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 22px minmax(0, 1fr);
+  align-items: center;
+  margin-top: 1.375rem;
+}
+
+.dash .wheel {
+  height: 212px;
+  padding-block: 84px;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-mask: linear-gradient(transparent, #000 34%, #000 66%, transparent);
+  mask: linear-gradient(transparent, #000 34%, #000 66%, transparent);
+}
+
+.dash .wheel::-webkit-scrollbar,
+.dash .strip::-webkit-scrollbar {
+  display: none;
+}
+
+.dash .wheel li {
+  height: 44px;
+  scroll-snap-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dash .wheel span {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dash .teeth {
+  display: block;
+  width: 22px;
+  height: 212px;
+  overflow: visible;
+}
+
+.dash .teeth path {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.dash .teeth .pin {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.dash .tick .pin {
+  animation: dash-tick var(--dur-fast) ease-out;
+}
+
+@keyframes dash-tick {
+  40% {
+    transform: translateX(-4px);
+  }
+}
+
+.dash .best {
+  padding-left: 1.125rem;
+}
+
+.dash .num {
+  --h: 54px;
+  display: flex;
+  align-items: baseline;
+  height: var(--h);
+  font-size: 3.25rem;
+  line-height: var(--h);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A best like 102.5 needs the room. */
+.dash .num.long {
+  font-size: 2.5rem;
+}
+
+.dash .digit {
+  display: block;
+  width: 0.63em;
+  height: var(--h);
+  overflow: hidden;
+  transition: width var(--dur) var(--ease);
+}
+
+.dash .digit.off {
+  width: 0;
+}
+
+.dash .digit > span {
+  display: block;
+  transform: translateY(calc(var(--n, 0) * -1 * var(--h)));
+  transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+
+.dash .digit i {
+  display: block;
+  height: var(--h);
+  font-style: normal;
+}
+
+.dash .plus {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  transition: width var(--dur);
+}
+
+.dash .plus.on {
+  width: 0.64em;
+}
+
+.dash .part {
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+
+.dash .unit {
+  margin-left: 0.4375rem;
+  font-size: var(--fs-desc);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.dash .best p {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* Workouts: one strip of time over a ruler, sharp in the middle. */
+.dash .months {
+  margin-top: 2.25rem;
+}
+
+.dash h2 {
+  font-size: var(--fs-item);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.dash .strip {
+  position: relative;
+  display: flex;
+  margin-top: 0.5rem;
+  padding-inline: calc(50% - 84px);
+  overflow-x: scroll;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+}
+
+.dash .month {
+  position: relative;
+  flex: 0 0 168px;
+  height: 122px;
+  scroll-snap-align: center;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dash .month span {
+  position: absolute;
+  inset: 16px 0 auto;
+  will-change: transform, opacity;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dash .month b {
+  display: block;
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.dash .month small {
+  display: block;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.dash .month svg {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  width: 168px;
+  height: 18px;
+  overflow: visible;
+}
+
+.dash .month path {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.dash .month .done {
+  stroke: var(--dim);
+  stroke-width: 2;
+  transition: stroke var(--dur);
+}
+
+.dash .month.on .done {
+  stroke: var(--accent);
+}
+
+/* The masks would cut a focus ring off, so the pin and the month name show focus instead. */
+.dash .wheel:focus-visible,
+.dash .strip:focus-visible {
+  outline: none;
+}
+
+.dash .lifts:has(.wheel:focus-visible) .pin {
+  stroke-width: 4;
+}
+
+.dash .months:has(.strip:focus-visible) .on b {
+  color: var(--accent);
+}
+
+.dash .toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin: 0 auto;
+  padding: 0 0.875rem;
+  border-radius: var(--r-sm);
+  font-size: 0.9375rem;
+  color: var(--muted);
+  transition: background-color var(--dur-fast);
+}
+
+.dash .toggle .icon {
+  width: 1rem;
+  height: 1rem;
+  transform: rotate(90deg);
+  transition: transform var(--dur);
+}
+
+.dash .toggle[aria-expanded='true'] .icon {
+  transform: rotate(270deg);
+}
+
+.dash .toggle:disabled {
+  cursor: default;
+  color: var(--dim);
+}
+
+.dash .toggle:disabled .icon {
+  display: none;
+}
+
+@media (hover: hover) {
+  .dash .toggle:enabled:hover {
+    background: var(--plate);
+  }
+}
+
+.dash .list {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur) var(--ease),
+    visibility var(--dur);
+}
+
+.dash .list.show {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.dash .list > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dash .list ul {
+  columns: 2;
+  column-gap: 1.25rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--line);
+}
+
+.dash .list li {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.25rem 0;
+  break-inside: avoid;
+  font-size: var(--fs-small);
+  line-height: 1.375rem;
+  color: var(--body);
+  animation: dash-up var(--dur) backwards;
+  animation-delay: calc(var(--i) * 14ms);
+}
+
+.dash .list time {
+  flex: none;
+  width: 1.125rem;
+  text-align: right;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes dash-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 350px) {
+  .dash .wheel span {
+    font-size: 1rem;
+  }
+
+  .dash .num {
+    font-size: 2.75rem;
+  }
+
+  .dash .num.long {
+    font-size: 2rem;
+  }
+}

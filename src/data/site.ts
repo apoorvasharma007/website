@@ -7,7 +7,9 @@ export const site = {
   youtube: 'https://www.youtube.com/@apoorvasharma.7',
   instagram: 'https://www.instagram.com/apoorvasharma.7',
   github: 'https://github.com/apoorvasharma007',
-  dashboard: 'https://apoorvasharma007.github.io/traininglogs/',
+  dashboard: '/fitness/dashboard/',
+  /** traininglogs' public answer: only the lifts and workout days the dashboard shows. Needs no key. */
+  dashboardData: 'https://traininglogs-875429444117.us-east1.run.app/public/dashboard',
 } as const;
 
 export const nav = [

@@ -30,8 +30,8 @@
 /blog/why-i-started-running /blog/ 301
 /categories/ /blog/ 301
 /categories /blog/ 301
-/dashboard/ https://apoorvasharma007.github.io/traininglogs/ 301
-/dashboard https://apoorvasharma007.github.io/traininglogs/ 301
+/dashboard/ /fitness/dashboard/ 301
+/dashboard /fitness/dashboard/ 301
 /nutrition/ /fitness/ 301
 /nutrition /fitness/ 301
 /nutrition/energy-balance/ /fitness/ 301
@@ -120,8 +120,8 @@
 /work-with-me /contact/ 301
 /movement/ /fitness/ 301
 /movement /fitness/ 301
-/movement/dashboard/ https://apoorvasharma007.github.io/traininglogs/ 301
-/movement/dashboard https://apoorvasharma007.github.io/traininglogs/ 301
+/movement/dashboard/ /fitness/dashboard/ 301
+/movement/dashboard /fitness/dashboard/ 301
 /tech/blog/building-traininglogs/ /tech/knowledge-base/traininglogs/ 301
 /tech/blog/building-traininglogs /tech/knowledge-base/traininglogs/ 301
 /tech/projects/traininglogs/ /tech/knowledge-base/traininglogs/ 301

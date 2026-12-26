@@ -82,6 +82,26 @@ Fixed:
 
 Guarded by: the group list tests in `tests/shell.spec.ts`.
 
+## Dashboard (`src/pages/fitness/dashboard.astro`)
+
+Approved by Apoorva on a mockup, 2026-12-27. Small and calm on purpose: big or crowded versions were turned
+down.
+
+What it shows, top to bottom:
+1. The title, then the lift wheel. It clicks from one lift to the next, and the lift in the middle shows its
+   best, the reps and date, and what it was up from. It opens on the third lift.
+2. "Workouts": a strip of months that scrolls sideways over a ruler with one mark per day, taller on the days
+   with a workout. The month in the middle is sharp and pink, the others fade. It opens on the newest month.
+3. A button with the month's count. It, or a tap on the month, lists the workouts: day and focus only.
+
+Fixed:
+- The page shows lift names and bests, workout dates and focus. Never notes, sets, body data or anything else.
+- The numbers come from traininglogs (`dashboardData` in `src/data/site.ts`) when the page opens. Until they
+  arrive, or if they don't, it shows the saved ones in `src/data/dashboard.json`, which has the same fields.
+- With reduced motion on, both lists start in place and jump instead of rolling.
+
+Guarded by: `tests/dashboard.spec.ts`.
+
 ## Numbered lists (`src/styles/prose.css`)
 
 Fixed: one plain number per item, in `--muted`. No circled numbers (Apoorva, 2026-12-27).

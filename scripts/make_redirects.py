@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-DASHBOARD = "https://apoorvasharma007.github.io/traininglogs/"
+DASHBOARD = "/fitness/dashboard/"
 STORY = "/tech/knowledge-base/traininglogs/"
 CHAPTERS = "/fitness/knowledge-base/"
 

@@ -1,0 +1,69 @@
+---
+import '../../styles/dashboard.css';
+import { site } from '../../data/site';
+import DocHead from '../../components/DocHead.astro';
+import Icon from '../../components/Icon.astro';
+import ShellLayout from '../../layouts/ShellLayout.astro';
+import { getPublished, sides } from '../../lib/pages';
+
+const { label, dir } = sides.fit;
+const pages = await getPublished();
+---
+
+<ShellLayout
+  title={`${label} Dashboard | ${site.name}`}
+  description="My best lifts and every workout, month by month."
+  side="fit"
+  crumbs={[{ label, href: `/${dir}/` }, { label: 'Dashboard' }]}
+  pages={pages}
+  current={site.dashboard}
+>
+  <div class="dash" data-latest={site.dashboardData}>
+    <div class="dash-in">
+      <DocHead title="Dashboard" />
+
+      <section class="lifts" aria-label="Personal bests">
+        <ul class="wheel" role="listbox" tabindex="0" aria-label="Exercise"></ul>
+        <svg class="teeth" viewBox="0 0 22 212" aria-hidden="true">
+          <path class="edge"></path>
+          <path class="pin" d="M0 106H22"></path>
+        </svg>
+        <div class="best">
+          <div class="num" aria-hidden="true">
+            <span class="plus">+</span>
+            <span class="digit off"></span><span class="digit off"></span><span class="digit off"></span>
+            <span class="part"></span>
+            <span class="unit"></span>
+          </div>
+          <p class="how"></p>
+          <p class="from"></p>
+          <p class="said sr-only" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="months" aria-label="Workouts by month">
+        <h2>Workouts</h2>
+        <div class="strip" role="group" tabindex="0" aria-label="Months, use the arrow keys"></div>
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="workouts">
+          <span class="count"></span>
+          <Icon name="chev" />
+        </button>
+        <div class="list" id="workouts"><div><ul></ul></div></div>
+      </section>
+    </div>
+  </div>
+</ShellLayout>
+
+<script>
+  import saved from '../../data/dashboard.json';
+  import { readDashboard, type Dashboard } from '../../lib/dashboard';
+  import { startDashboard } from '../../lib/dashboard-view';
+
+  const root = document.querySelector<HTMLElement>('.dash')!;
+  // The saved numbers show at once and stay if the app can't be reached.
+  const latest = fetch(root.dataset.latest!, { credentials: 'omit' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then(readDashboard)
+    .catch(() => null);
+  startDashboard(root, saved as Dashboard, latest);
+</script>

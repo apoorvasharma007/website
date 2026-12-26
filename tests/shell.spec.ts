@@ -246,12 +246,12 @@ test('Fitness lists the written chapter as a link and the coming ones as plain t
   await expect(page.locator('.prose ol li')).toHaveCount(9);
 });
 
-test('Fitness overview links the dashboard out and marks Programs as soon', async ({ page }) => {
+test('Fitness overview links the dashboard and marks Programs as soon', async ({ page }) => {
   await page.goto('/fitness/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
   const dashboard = page.locator('.rows .row', { hasText: 'Dashboard' });
-  await expect(dashboard).toHaveAttribute('href', 'https://apoorvasharma007.github.io/traininglogs/');
-  await expect(dashboard).toHaveAttribute('target', '_blank');
+  await expect(dashboard).toHaveAttribute('href', '/fitness/dashboard/');
+  await expect(dashboard).not.toHaveAttribute('target', '_blank');
   await expect(page.locator('.rows .row.soon .word')).toHaveText(['ProgramsSoon', 'BlogSoon']);
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Fitness/Overview');
 });

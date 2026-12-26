@@ -32,6 +32,7 @@ interface Group {
   type?: Page['data']['type'];
   /** Folder under the side. A group with one gets its own list page there. */
   dir?: string;
+  /** A page of its own, here or on another site. */
   href?: string;
   soon?: string[];
 }
@@ -93,6 +94,8 @@ export async function getPublished() {
 
 export const pageUrl = (page: Page) => `/${page.id}/`;
 
+const isExternal = (href?: string) => Boolean(href?.startsWith('http'));
+
 const blogUrl = (side: Side) => `/${sides[side].dir}/blog/`;
 
 const groupUrl = (side: Side, group: Group) =>
@@ -140,7 +143,7 @@ export function sideTree(pages: Page[], side: Side): TreeItem {
   const { label, dir } = sides[side];
   const overview: TreeItem = { label: 'Overview', href: `/${dir}/`, children: [] };
   const groupNodes = groups[side].map<TreeItem>((group) => {
-    if (group.href) return { label: group.label, href: group.href, external: true, children: [] };
+    if (group.href) return { label: group.label, href: group.href, external: isExternal(group.href), children: [] };
     if (group.type === 'Blog') {
       const posts = blogPosts(pages, side);
       return posts.length > 0
@@ -160,7 +163,7 @@ export function overviewRows(pages: Page[], side: Side) {
   return groups[side].map((group) => {
     const { label, blurb, href, soon = [] } = group;
     const listed = rootsOf(pages, side, group).length + soon.length > 0 ? groupUrl(side, group) : undefined;
-    return { label, blurb, href: href ?? listed, external: Boolean(href) };
+    return { label, blurb, href: href ?? listed, external: isExternal(href) };
   });
 }
 
@@ -178,5 +181,4 @@ export function crumbsOf(pages: Page[], page: Page) {
   return [{ label: sides[page.data.side].label, href: `/${sides[page.data.side].dir}/` }, { label: group.label, href: groupUrl(page.data.side, group) }, ...trail];
 }
 
-export const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export { formatDate } from './dates';
