@@ -489,7 +489,9 @@ test('pressing never greys text, and hovering a link shows a plate, not an under
   const pressed = await look();
   expect(pressed.opacity).toBe('1');
   expect(pressed.decoration).toBe('none');
+  // Letting go follows the link. Wait for that page, or the next goto can be cut off halfway.
   await page.mouse.up();
+  await page.waitForURL('/tech/');
 
   await page.goto('/tech/blog/');
   const entry = page.locator('.entry').first();
