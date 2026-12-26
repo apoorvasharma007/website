@@ -1,19 +1,32 @@
 ---
+import SoonTag from './SoonTag.astro';
+
 interface Props {
-  href: string;
+  /** Leave it out for a page that is still to come. */
+  href?: string;
   title: string;
   description?: string;
   meta?: string;
 }
 
 const { href, title, description, meta } = Astro.props;
+const Row = href ? 'a' : 'div';
 ---
 
-<a class="entry" href={href}>
-  <strong>{title}</strong>
+<Row class:list={['entry', { soon: !href }]} href={href}>
+  {
+    href ? (
+      <strong>{title}</strong>
+    ) : (
+      <span class="name">
+        <strong>{title}</strong>
+        <SoonTag />
+      </span>
+    )
+  }
   {description && <span class="desc">{description}</span>}
   {meta && <span class="meta">{meta}</span>}
-</a>
+</Row>
 
 <style>
   .entry {
@@ -41,6 +54,15 @@ const { href, title, description, meta } = Astro.props;
     letter-spacing: -0.01em;
   }
 
+  .name {
+    display: flex;
+    align-items: center;
+  }
+
+  .soon {
+    opacity: 0.55;
+  }
+
   .entry::before {
     content: '';
     position: absolute;
@@ -50,6 +72,10 @@ const { href, title, description, meta } = Astro.props;
     background: var(--plate);
     opacity: 0;
     transition: opacity var(--dur);
+  }
+
+  .soon::before {
+    display: none;
   }
 
   .entry:active::before {

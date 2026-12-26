@@ -1,0 +1,39 @@
+---
+import { site } from '../../data/site';
+import Doc from '../../components/Doc.astro';
+import DocHead from '../../components/DocHead.astro';
+import ItemList from '../../components/ItemList.astro';
+import ItemRow from '../../components/ItemRow.astro';
+import ShellLayout from '../../layouts/ShellLayout.astro';
+import { getPublished, groupLists, pageUrl, sides } from '../../lib/pages';
+
+export async function getStaticPaths() {
+  return groupLists(await getPublished()).map((list) => ({
+    params: { side: sides[list.side].dir, group: list.dir },
+    props: { list },
+  }));
+}
+
+const { list } = Astro.props;
+const { label, dir } = sides[list.side];
+const pages = await getPublished();
+---
+
+<ShellLayout
+  title={`${label} ${list.label} | ${site.name}`}
+  description={list.blurb}
+  side={list.side}
+  crumbs={[{ label, href: `/${dir}/` }, { label: list.label }]}
+  pages={pages}
+  current={list.url}
+>
+  <Doc>
+    <DocHead title={list.label} intro={list.blurb} />
+    <ItemList>
+      {list.items.map((item) => (
+        <ItemRow href={pageUrl(item)} title={item.data.title} description={item.data.description} />
+      ))}
+      {list.soon.map((title) => <ItemRow title={title} />)}
+    </ItemList>
+  </Doc>
+</ShellLayout>

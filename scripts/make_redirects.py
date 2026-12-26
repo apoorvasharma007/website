@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 DASHBOARD = "https://apoorvasharma007.github.io/traininglogs/"
 STORY = "/tech/knowledge-base/traininglogs/"
+CHAPTERS = "/fitness/knowledge-base/"
 
 MOVED = {
     "/tech/traininglogs/": STORY,
@@ -22,9 +23,9 @@ DROPPED_TO = [
     ("/blog/", "/blog/"),
     ("/tags/", "/blog/"),
     ("/categories/", "/blog/"),
-    ("/tech/knowledge-base/", "/tech/"),
+    ("/tech/knowledge-base/", "/tech/knowledge-base/"),
     ("/nutrition/", "/fitness/"),
-    ("/training/", "/fitness/"),
+    ("/training/", CHAPTERS),
     ("/programs/", "/fitness/"),
 ]
 
@@ -35,11 +36,11 @@ EXTRA = {
     # Live on the Astro site until Apoorva's own writing replaced them in Release 1.
     "/tech/blog/building-traininglogs/": STORY,
     "/tech/projects/traininglogs/": STORY,
-    "/fitness/knowledge-base/training/": "/fitness/",
-    "/fitness/knowledge-base/training/foundations/": "/fitness/",
-    "/fitness/knowledge-base/training/foundations/principles/": "/fitness/",
-    "/fitness/knowledge-base/training/foundations/progression-models/": "/fitness/",
-    "/fitness/knowledge-base/training/foundations/session-structure/": "/fitness/",
+    "/fitness/knowledge-base/training/": CHAPTERS,
+    "/fitness/knowledge-base/training/foundations/": CHAPTERS,
+    "/fitness/knowledge-base/training/foundations/principles/": CHAPTERS,
+    "/fitness/knowledge-base/training/foundations/progression-models/": CHAPTERS,
+    "/fitness/knowledge-base/training/foundations/session-structure/": CHAPTERS,
 }
 
 

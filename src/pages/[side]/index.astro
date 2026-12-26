@@ -1,5 +1,6 @@
 ---
 import { site } from '../../data/site';
+import SoonTag from '../../components/SoonTag.astro';
 import ShellLayout from '../../layouts/ShellLayout.astro';
 import { getPublished, overviewRows, sides } from '../../lib/pages';
 
@@ -40,7 +41,7 @@ const rows = overviewRows(pages, side);
             >
               <span class="word display">
                 {row.label}
-                {!row.href && <span class="tag">Soon</span>}
+                {!row.href && <SoonTag />}
               </span>
               <span class="blurb row-desc">{row.blurb}</span>
               {row.href && <span class="go" aria-hidden="true">{row.external ? '↗' : '→'}</span>}
@@ -108,18 +109,6 @@ const rows = overviewRows(pages, side);
 
   .soon::before {
     display: none;
-  }
-
-  .tag {
-    margin-left: 0.75rem;
-    vertical-align: middle;
-    border: 1px solid var(--line-2);
-    border-radius: var(--r-pill);
-    padding: 0.3rem 0.5rem;
-    font: 500 var(--fs-small)/1.3 'Inter', sans-serif;
-    letter-spacing: 0;
-    color: var(--dim);
-    white-space: nowrap;
   }
 </style>
 

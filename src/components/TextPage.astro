@@ -46,6 +46,10 @@ const { title, intro, description } = Astro.props;
     color: var(--body);
   }
 
+  .narrow :global(p + p) {
+    margin-top: 1rem;
+  }
+
   .narrow :global(ul) {
     list-style: disc;
     padding-left: 1.25rem;

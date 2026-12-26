@@ -180,7 +180,60 @@ test('Tech on Home opens the Tech overview, whose rows lead to real pages', asyn
     'Blog',
   ]);
   await page.locator('.rows .row', { hasText: 'Knowledge Base' }).click();
+  await expect(page).toHaveURL('/tech/knowledge-base/');
+});
+
+test('Knowledge Base on Tech lists its articles, and each one opens', async ({ page }) => {
+  await page.goto('/tech/knowledge-base/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Knowledge Base');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Tech/Knowledge Base');
+  await expect(page.locator('.items .entry strong')).toHaveText(['The traininglogs Journey', 'System Design']);
+  await page.locator('.items .entry', { hasText: 'The traininglogs Journey' }).click();
   await expect(page).toHaveURL('/tech/knowledge-base/traininglogs/');
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Knowledge Base' }).click();
+  await expect(page).toHaveURL('/tech/knowledge-base/');
+});
+
+test('Knowledge Base on Fitness lists the written chapter first, then the coming ones greyed and unlinked', async ({ page }) => {
+  await page.goto('/fitness/');
+  await page.locator('.rows .row', { hasText: 'Knowledge Base' }).click();
+  await expect(page).toHaveURL('/fitness/knowledge-base/');
+  await expect(page.locator('.items a.entry strong')).toHaveText(['Skinny Fat Solution', 'Training']);
+  await expect(page.locator('.items .entry.soon')).toHaveText([
+    /^Get Strong ASAP\s*Soon$/,
+    /^Get Muscular ASAP\s*Soon$/,
+    /^Touch My\.\.\. Toe\s*Soon$/,
+    /^I Kill You!\s*Soon$/,
+    /^Death by Hanging\s*Soon$/,
+    /^Calisthenics\s*Soon$/,
+  ]);
+  await expect(page.locator('.items a.entry.soon')).toHaveCount(0);
+});
+
+test('Projects opens a list too, even with few pages', async ({ page }) => {
+  await page.goto('/tech/');
+  await page.locator('.rows .row', { hasText: 'Projects' }).click();
+  await expect(page).toHaveURL('/tech/projects/');
+  await expect(page.locator('.items a.entry').first()).toBeVisible();
+});
+
+test('the sidebar name of a group opens its list, and its arrow only folds it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tech/knowledge-base/traininglogs/');
+  const tree = page.getByRole('navigation', { name: 'Pages' });
+  await tree.getByRole('button', { name: 'Expand Knowledge Base' }).first().click();
+  await expect(tree.getByRole('link', { name: 'The traininglogs Journey' })).toBeHidden();
+  await expect(page).toHaveURL('/tech/knowledge-base/traininglogs/');
+  await tree.getByRole('link', { name: 'Knowledge Base' }).first().click();
+  await expect(page).toHaveURL('/tech/knowledge-base/');
+  await expect(tree.getByRole('link', { name: 'Knowledge Base' }).first()).toHaveAttribute('aria-current', 'page');
+});
+
+test('a numbered list shows one plain number per item', async ({ page }) => {
+  await page.goto('/fitness/knowledge-base/skinny-fat-solution/');
+  const list = page.locator('.prose ol').first();
+  expect(await list.evaluate((el) => getComputedStyle(el).listStyleType)).toBe('decimal');
+  expect(await list.locator('li').first().evaluate((el) => getComputedStyle(el, '::before').content)).toMatch(/none|normal/);
 });
 
 test('Fitness lists the written chapter as a link and the coming ones as plain titles', async ({ page }) => {

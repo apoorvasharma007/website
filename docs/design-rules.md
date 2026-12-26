@@ -69,6 +69,23 @@ Typos in the Home text (`src/data/home.ts`) are fixed by `website-code`, never b
 Guarded by: the Home tests in `tests/smoke.spec.ts` (hero, phrases, fonts, scenes, carousel, autoplay, theme,
 reduced motion, SVG animations) and `tests/swipe.chromium.spec.ts`.
 
+## Group list (`src/pages/[side]/[group].astro`)
+
+What Knowledge Base, Projects and the other groups on a side open. Blog has its own list.
+
+Fixed:
+- A group always opens its list, never its first page, however many pages it has.
+- The title, the group's one-line blurb, then one row per page with its title and description. The rows are
+  the ones the Knowledge Base book and Blog use.
+- Titles still to be written come last, greyed, with the "Soon" tag from the side overview, and are not links.
+- The sidebar and breadcrumb names of a group lead to the same list.
+
+Guarded by: the group list tests in `tests/shell.spec.ts`.
+
+## Numbered lists (`src/styles/prose.css`)
+
+Fixed: one plain number per item, in `--muted`. No circled numbers (Apoorva, 2026-12-27).
+
 ## Not yet written
 
 Side overview, Blog list, Knowledge Base book, Chapter, Project, Blog post, Tutorial/Demo/Program, About and

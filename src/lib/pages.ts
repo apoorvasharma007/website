@@ -26,12 +26,22 @@ export const sides = {
   },
 } as const;
 
-const groups: Record<Side, { label: string; blurb: string; type?: Page['data']['type']; href?: string; soon?: string[] }[]> = {
+interface Group {
+  label: string;
+  blurb: string;
+  type?: Page['data']['type'];
+  /** Folder under the side. A group with one gets its own list page there. */
+  dir?: string;
+  href?: string;
+  soon?: string[];
+}
+
+const groups: Record<Side, Group[]> = {
   tech: [
-    { label: 'Knowledge Base', blurb: "Deep dives on what I've learned.", type: 'Knowledge Base' },
-    { label: 'Projects', blurb: 'Code that solves problems I face.', type: 'Project' },
-    { label: 'Demos', blurb: "Can't host it live? Here's a demo.", type: 'Demo' },
-    { label: 'Tutorials', blurb: 'Stuff you might find useful.', type: 'Tutorial' },
+    { label: 'Knowledge Base', blurb: "Deep dives on what I've learned.", type: 'Knowledge Base', dir: 'knowledge-base' },
+    { label: 'Projects', blurb: 'Code that solves problems I face.', type: 'Project', dir: 'projects' },
+    { label: 'Demos', blurb: "Can't host it live? Here's a demo.", type: 'Demo', dir: 'demos' },
+    { label: 'Tutorials', blurb: 'Stuff you might find useful.', type: 'Tutorial', dir: 'tutorials' },
     { label: 'Blog', blurb: 'Watching my ideas evolve.', type: 'Blog' },
   ],
   fit: [
@@ -39,6 +49,7 @@ const groups: Record<Side, { label: string; blurb: string; type?: Page['data']['
       label: 'Knowledge Base',
       blurb: 'Training, nutrition, programming.',
       type: 'Knowledge Base',
+      dir: 'knowledge-base',
       // Chapters still to be written. Drop a title from here once its page exists.
       soon: [
         'Get Strong ASAP',
@@ -49,7 +60,7 @@ const groups: Record<Side, { label: string; blurb: string; type?: Page['data']['
         'Calisthenics',
       ],
     },
-    { label: 'Programs', blurb: 'Plans I follow, with sources.', type: 'Program' },
+    { label: 'Programs', blurb: 'Plans I follow, with sources.', type: 'Program', dir: 'programs' },
     { label: 'Dashboard', blurb: 'See my most recent lifts.', href: site.dashboard },
     { label: 'Blog', blurb: 'Watching my ideas evolve.', type: 'Blog' },
   ],
@@ -84,6 +95,25 @@ export const pageUrl = (page: Page) => `/${page.id}/`;
 
 const blogUrl = (side: Side) => `/${sides[side].dir}/blog/`;
 
+const groupUrl = (side: Side, group: Group) =>
+  group.type === 'Blog' ? blogUrl(side) : `/${sides[side].dir}/${group.dir}/`;
+
+const rootsOf = (pages: Page[], side: Side, group: Group) =>
+  pages.filter((p) => p.data.side === side && p.data.type === group.type && !p.data.parent);
+
+/** Every group that has pages, or titles on the way, with what its list page shows. */
+export function groupLists(pages: Page[]) {
+  return (Object.keys(groups) as Side[]).flatMap((side) =>
+    groups[side].flatMap((group) => {
+      const { label, blurb, dir, soon = [] } = group;
+      const items = rootsOf(pages, side, group);
+      return dir && items.length + soon.length > 0
+        ? [{ side, dir, label, blurb, url: groupUrl(side, group), items, soon }]
+        : [];
+    }),
+  );
+}
+
 export const blogPosts = (pages: Page[], side?: Side) =>
   pages
     .filter((p) => p.data.type === 'Blog' && (!side || p.data.side === side))
@@ -117,21 +147,19 @@ export function sideTree(pages: Page[], side: Side): TreeItem {
         ? { label: group.label, href: blogUrl(side), section: blogUrl(side), children: [] }
         : { label: group.label, soon: true, children: [] };
     }
-    const roots = pages.filter((p) => p.data.side === side && p.data.type === group.type && !p.data.parent);
     const soon = (group.soon ?? []).map((label) => ({ label, soon: true, children: [] }));
-    return {
-      label: group.label,
-      soon: roots.length === 0,
-      children: [...roots.map((p) => nodeOf(pages, p)), ...soon],
-    };
+    const children = [...rootsOf(pages, side, group).map((p) => nodeOf(pages, p)), ...soon];
+    return children.length > 0
+      ? { label: group.label, href: groupUrl(side, group), children }
+      : { label: group.label, soon: true, children };
   });
   return { label, children: [overview, ...groupNodes] };
 }
 
 export function overviewRows(pages: Page[], side: Side) {
-  return groups[side].map(({ label, blurb, type, href }) => {
-    const first = pages.find((p) => p.data.side === side && p.data.type === type && !p.data.parent);
-    const listed = type === 'Blog' ? first && blogUrl(side) : first && pageUrl(first);
+  return groups[side].map((group) => {
+    const { label, blurb, href, soon = [] } = group;
+    const listed = rootsOf(pages, side, group).length + soon.length > 0 ? groupUrl(side, group) : undefined;
     return { label, blurb, href: href ?? listed, external: Boolean(href) };
   });
 }
@@ -147,7 +175,7 @@ export function crumbsOf(pages: Page[], page: Page) {
     trail.unshift({ label: at.data.title, href: at === page ? undefined : pageUrl(at) });
   }
   const group = groups[page.data.side].find((g) => g.type === page.data.type)!;
-  return [{ label: sides[page.data.side].label, href: `/${sides[page.data.side].dir}/` }, { label: group.label, href: group.type === 'Blog' ? blogUrl(page.data.side) : undefined }, ...trail];
+  return [{ label: sides[page.data.side].label, href: `/${sides[page.data.side].dir}/` }, { label: group.label, href: groupUrl(page.data.side, group) }, ...trail];
 }
 
 export const formatDate = (date: Date) =>
