@@ -226,10 +226,10 @@ test.describe('phone carousel autoplay', () => {
 
 });
 
-test('about shows its four sections and the résumé button', async ({ page }) => {
+test('about says who I am, where to find me, and links the résumé', async ({ page }) => {
   await page.goto('/about/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('About');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Who I am', 'What I do', 'What I train', 'Where to find me']);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Who am I', 'Where to find me']);
   await expect(page.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', '/resume.pdf');
 });
 

@@ -26,7 +26,7 @@ export const sides = {
   },
 } as const;
 
-const groups: Record<Side, { label: string; blurb: string; type?: Page['data']['type']; href?: string }[]> = {
+const groups: Record<Side, { label: string; blurb: string; type?: Page['data']['type']; href?: string; soon?: string[] }[]> = {
   tech: [
     { label: 'Knowledge Base', blurb: "Deep dives on what I've learned.", type: 'Knowledge Base' },
     { label: 'Projects', blurb: 'Code that solves problems I face.', type: 'Project' },
@@ -35,7 +35,20 @@ const groups: Record<Side, { label: string; blurb: string; type?: Page['data']['
     { label: 'Blog', blurb: 'Watching my ideas evolve.', type: 'Blog' },
   ],
   fit: [
-    { label: 'Knowledge Base', blurb: 'Training, nutrition, programming.', type: 'Knowledge Base' },
+    {
+      label: 'Knowledge Base',
+      blurb: 'Training, nutrition, programming.',
+      type: 'Knowledge Base',
+      // Chapters still to be written. Drop a title from here once its page exists.
+      soon: [
+        'Get Strong ASAP',
+        'Get Muscular ASAP',
+        'Touch My... Toe',
+        'I Kill You!',
+        'Death by Hanging',
+        'Calisthenics',
+      ],
+    },
     { label: 'Programs', blurb: 'Plans I follow, with sources.', type: 'Program' },
     { label: 'Dashboard', blurb: 'See my most recent lifts.', href: site.dashboard },
     { label: 'Blog', blurb: 'Watching my ideas evolve.', type: 'Blog' },
@@ -105,7 +118,12 @@ export function sideTree(pages: Page[], side: Side): TreeItem {
         : { label: group.label, soon: true, children: [] };
     }
     const roots = pages.filter((p) => p.data.side === side && p.data.type === group.type && !p.data.parent);
-    return { label: group.label, soon: roots.length === 0, children: roots.map((p) => nodeOf(pages, p)) };
+    const soon = (group.soon ?? []).map((label) => ({ label, soon: true, children: [] }));
+    return {
+      label: group.label,
+      soon: roots.length === 0,
+      children: [...roots.map((p) => nodeOf(pages, p)), ...soon],
+    };
   });
   return { label, children: [overview, ...groupNodes] };
 }

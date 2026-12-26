@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+// Pages under system-design, training, building-traininglogs and projects/traininglogs are samples from
+// tests/pages. They exist only in the test build.
+
 const chapter = '/tech/knowledge-base/system-design/caching/';
 const book = '/tech/knowledge-base/system-design/';
 const article = '/tech/blog/building-traininglogs/';
@@ -132,7 +135,7 @@ test('only the group holding the current page is open', async ({ page }) => {
   await expect(tree.getByRole('button', { name: 'Tech' })).toHaveAttribute('aria-expanded', 'true');
   await expect(tree.getByRole('button', { name: 'Fitness' })).toHaveAttribute('aria-expanded', 'false');
   await expect(tree.getByRole('link', { name: 'Caching Strategies' })).toHaveAttribute('aria-current', 'page');
-  await expect(tree.getByRole('link', { name: 'Training' })).toBeHidden();
+  await expect(tree.getByRole('link', { name: 'Training', exact: true })).toBeHidden();
   await tree.getByRole('button', { name: 'Fitness' }).click();
   await expect(tree.getByRole('link', { name: 'Dashboard' })).toBeVisible();
 });
@@ -177,7 +180,17 @@ test('Tech on Home opens the Tech overview, whose rows lead to real pages', asyn
     'Blog',
   ]);
   await page.locator('.rows .row', { hasText: 'Knowledge Base' }).click();
-  await expect(page).toHaveURL('/tech/knowledge-base/system-design/');
+  await expect(page).toHaveURL('/tech/knowledge-base/traininglogs/');
+});
+
+test('Fitness lists the written chapter as a link and the coming ones as plain titles', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/fitness/knowledge-base/skinny-fat-solution/');
+  const tree = page.getByRole('navigation', { name: 'Pages' });
+  await expect(tree.getByRole('link', { name: 'Skinny Fat Solution' })).toHaveAttribute('aria-current', 'page');
+  await expect(tree.locator('.nl.soon', { hasText: 'Get Strong ASAP' })).toBeVisible();
+  await expect(tree.getByRole('link', { name: 'Get Strong ASAP' })).toHaveCount(0);
+  await expect(page.locator('.prose ol li')).toHaveCount(9);
 });
 
 test('Fitness overview links the dashboard out and marks Programs as soon', async ({ page }) => {

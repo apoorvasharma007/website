@@ -7,17 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 DASHBOARD = "https://apoorvasharma007.github.io/traininglogs/"
-TRAINING = "/fitness/knowledge-base/training/"
+STORY = "/tech/knowledge-base/traininglogs/"
 
 MOVED = {
-    "/tech/traininglogs/": "/tech/projects/traininglogs/",
+    "/tech/traininglogs/": STORY,
     "/tech/website/": "/tech/projects/website/",
-    "/blog/building-traininglogs/": "/tech/blog/building-traininglogs/",
-    "/training/": TRAINING,
-    "/training/foundations/": TRAINING + "foundations/",
-    "/training/foundations/principles/": TRAINING + "foundations/principles/",
-    "/training/foundations/progression-models/": TRAINING + "foundations/progression-models/",
-    "/training/foundations/session-structure/": TRAINING + "foundations/session-structure/",
+    "/blog/building-traininglogs/": STORY,
     "/work-with-me/": "/contact/",
     "/dashboard/": DASHBOARD,
 }
@@ -27,14 +22,25 @@ DROPPED_TO = [
     ("/blog/", "/blog/"),
     ("/tags/", "/blog/"),
     ("/categories/", "/blog/"),
-    ("/tech/knowledge-base/ai/", "/tech/"),
+    ("/tech/knowledge-base/", "/tech/"),
     ("/nutrition/", "/fitness/"),
     ("/training/", "/fitness/"),
     ("/programs/", "/fitness/"),
 ]
 
 # Never on the live sitemap, but linked from the Hugo era or the old plan.
-EXTRA = {"/movement/": "/fitness/", "/movement/dashboard/": DASHBOARD}
+EXTRA = {
+    "/movement/": "/fitness/",
+    "/movement/dashboard/": DASHBOARD,
+    # Live on the Astro site until Apoorva's own writing replaced them in Release 1.
+    "/tech/blog/building-traininglogs/": STORY,
+    "/tech/projects/traininglogs/": STORY,
+    "/fitness/knowledge-base/training/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/principles/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/progression-models/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/session-structure/": "/fitness/",
+}
 
 
 def exists(path: str) -> bool:

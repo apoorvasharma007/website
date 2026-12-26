@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { contentDirs } from './plugins/content-dirs.mjs';
 
 export const pageTypes = [
   'Knowledge Base',
@@ -12,7 +13,11 @@ export const pageTypes = [
 ] as const;
 
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  loader: glob({
+    pattern: contentDirs.map((dir) => `${dir}/**/*.md`),
+    base: '.',
+    generateId: ({ entry }) => entry.slice(entry.indexOf('/pages/') + '/pages/'.length).replace(/\.md$/, ''),
+  }),
   schema: z.object({
     title: z.string(),
     side: z.enum(['tech', 'fit']),

@@ -19,6 +19,8 @@ const pages = [
   '/tech/',
   '/fitness/',
   '/blog/',
+  '/tech/knowledge-base/traininglogs/',
+  '/fitness/knowledge-base/skinny-fat-solution/',
   '/tech/blog/building-traininglogs/',
   '/tech/projects/traininglogs/',
   '/tech/knowledge-base/system-design/caching/',
