@@ -93,12 +93,12 @@ const username = `@${site.instagram.split('/').pop()}`;
     transition: background-color var(--dur);
   }
 
-  button .check,
-  button.done .copy {
+  button :global(.check),
+  button.done :global(.copy) {
     display: none;
   }
 
-  button.done .check {
+  button.done :global(.check) {
     display: block;
     color: var(--fg);
   }

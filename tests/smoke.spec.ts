@@ -253,7 +253,12 @@ test('contact has the email with a working copy button and Instagram, each with 
     }
   }
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const shown = page.locator('.way button svg').filter({ visible: true });
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveClass(/copy/);
   await page.getByRole('button', { name: 'Copy email' }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveClass(/check/);
   if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('apoorva.c.sharma@gmail.com');
 });
