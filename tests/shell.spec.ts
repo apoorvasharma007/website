@@ -418,7 +418,7 @@ test('a row glows when hovered with a mouse', async ({ page }) => {
 
 test('list rows light in the colour of their section and lift, and Soon rows never light', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  for (const [path, colour] of [['/tech/', '59, 130, 255'], ['/fitness/', '240, 40, 156'], ['/blog/', '255, 230, 0']] as const) {
+  for (const [path, colour] of [['/tech/', '#3b82ff'], ['/fitness/', '#f0289c'], ['/blog/', '#ffe600']] as const) {
     await page.goto(path);
     const row = page.locator('.items a.entry').first();
     const look = () => row.evaluate((el) => {
@@ -431,7 +431,7 @@ test('list rows light in the colour of their section and lift, and Soon rows nev
     await row.hover();
     await expect.poll(look, path).toEqual({ light: '1', up: -3, words: -3 });
     expect(await row.boundingBox(), path).toEqual(before);
-    expect(await row.evaluate((el) => getComputedStyle(el, '::before').boxShadow), path).toContain(colour);
+    expect(await row.evaluate((el) => getComputedStyle(el).getPropertyValue('--side').trim()), path).toBe(colour);
   }
   await page.goto('/fitness/');
   expect(await page.locator('.entry.soon').first().evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
