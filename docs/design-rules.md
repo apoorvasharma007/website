@@ -82,29 +82,33 @@ Fixed:
 
 Guarded by: the group list tests in `tests/shell.spec.ts`.
 
-## Dashboard (`src/pages/fitness/dashboard.astro`)
+## Personal Record (`src/pages/fitness/personal-record.astro`)
 
 Approved by Apoorva on a mockup, 2026-12-27. Small and calm on purpose: big or crowded versions were turned
 down.
 
 What it shows, top to bottom:
-1. The title, then the lift wheel. It clicks from one lift to the next, and the lift in the middle shows its
-   personal record, labelled as one, with the reps and date. Under it, "First logged" is the heaviest set on
-   the first day the lift was logged in traininglogs, and shows only once it has been beaten. It is not a
-   starting weight: the log begins in October 2025.
+1. The title, then the lift wheel with every exercise that has a record. It clicks from one to the next. The one
+   in the middle shows its best, the reps and date, and which kind it is ("Barbell", "Cable, seated"). No label
+   over the number and no "up from" line: the page's name says it, and Apoorva turned both down.
 2. "Workouts": a strip of months that scrolls sideways over a ruler with one mark per day, taller on the days
    with a workout. The month in the middle is sharp and pink, the others fade. It opens on the newest month.
 3. A button with the month's count. It, or a tap on the month, lists the workouts: day and focus only.
 
 Fixed:
 - The page shows lift names and bests, workout dates and focus. Never notes, sets, body data or anything else.
-- The numbers come from traininglogs (`dashboardData` in `src/data/site.ts`) when the page opens. Until they
-  arrive, or if they don't, it shows the saved ones in `src/data/dashboard.json`, which has the same fields.
+- A record is the heaviest completed working set, then the most reps, then the earliest. A bodyweight exercise
+  goes by reps. A set with 0 reps is a miss and never counts. An exercise with no record doesn't show.
+- The build fetches the numbers from the traininglogs database, and the page itself fetches nothing. If the
+  database can't be read, the build still passes: it keeps the numbers live on the site, or else
+  `src/data/personal-record.json`, and its log says WARNING. Previews and tests always use that file.
+- The build signs in as `website_reader`, made by `scripts/website-reader.sql`, which can read those numbers and
+  nothing else.
 - The page arrives with the third lift and the newest month already in place, in the HTML itself. Nothing rolls
   in, and no blank, zero or "Nothing logged" shows on the way (Apoorva, 2026-12-27).
 - With reduced motion on, both lists jump instead of rolling.
 
-Guarded by: `tests/dashboard.spec.ts`.
+Guarded by: `tests/personal-record.spec.ts`.
 
 ## Numbered lists (`src/styles/prose.css`)
 

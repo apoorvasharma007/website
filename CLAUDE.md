@@ -53,5 +53,8 @@ by Cloudflare Workers. Content is Markdown, tests are Playwright.
 
 ## Secrets
 
-- The site needs no secrets today. Never commit a key, token or `.env`, even one that is public by
+- The site uses one secret: `WEBSITE_READER_PASSWORD`, the password of a login that can only read the numbers
+  on the Personal Record page. It is a build secret on Cloudflare for production builds only, set by Apoorva.
+  Never add it to previews, GitHub or a file. Without it the build uses the saved numbers, so nothing else
+  needs it. Never commit a key, token or `.env`, even one that is public by
   design. Why: the repo is public.

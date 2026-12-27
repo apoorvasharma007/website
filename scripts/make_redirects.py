@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-DASHBOARD = "/fitness/dashboard/"
+PERSONAL_RECORD = "/fitness/personal-record/"
 STORY = "/tech/knowledge-base/traininglogs/"
 CHAPTERS = "/fitness/knowledge-base/"
 
@@ -15,7 +15,7 @@ MOVED = {
     "/tech/website/": "/tech/projects/website/",
     "/blog/building-traininglogs/": STORY,
     "/work-with-me/": "/contact/",
-    "/dashboard/": DASHBOARD,
+    "/dashboard/": PERSONAL_RECORD,
 }
 
 # Pages dropped at launch go to the nearest section page. First match wins.
@@ -32,7 +32,7 @@ DROPPED_TO = [
 # Never on the live sitemap, but linked from the Hugo era or the old plan.
 EXTRA = {
     "/movement/": "/fitness/",
-    "/movement/dashboard/": DASHBOARD,
+    "/movement/dashboard/": PERSONAL_RECORD,
     # Live on the Astro site until Apoorva's own writing replaced them in Release 1.
     "/tech/blog/building-traininglogs/": STORY,
     "/tech/projects/traininglogs/": STORY,

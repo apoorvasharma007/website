@@ -1,23 +1,23 @@
-/* The Fitness dashboard. Its lists are drawn in the browser, so these rules can't be scoped to a component. */
-.dash {
+/* The Personal Record page. The workouts list is drawn in the browser, so these rules can't be scoped to a component. */
+.record {
   max-width: var(--wrap-doc);
   margin: 0 auto;
   padding: var(--top) var(--gutter) 4.5rem;
 }
 
-.dash-in {
+.record-in {
   max-width: 36rem;
 }
 
 /* Lifts: a drum of names, a toothed edge, and the best of the one in the middle. */
-.dash .lifts {
+.record .lifts {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) 22px minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   margin-top: 1.375rem;
 }
 
-.dash .wheel {
+.record .wheel {
   height: 212px;
   padding-block: 84px;
   overflow-y: scroll;
@@ -27,65 +27,67 @@
   mask: linear-gradient(transparent, #000 34%, #000 66%, transparent);
 }
 
-.dash .wheel::-webkit-scrollbar,
-.dash .strip::-webkit-scrollbar {
+.record .wheel::-webkit-scrollbar,
+.record .strip::-webkit-scrollbar {
   display: none;
 }
 
-.dash .wheel li {
+.record .wheel li {
   height: 44px;
   scroll-snap-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.dash .wheel span {
-  display: block;
+.record .wheel span {
+  display: flex;
+  align-items: center;
+  height: 44px;
   font-size: 1.125rem;
-  line-height: 44px;
+  line-height: 1.1;
   font-weight: 500;
   letter-spacing: -0.01em;
-  white-space: nowrap;
   transform-origin: 0 50%;
-  will-change: transform, opacity;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.dash .teeth {
+.record .teeth {
   display: block;
   width: 22px;
   height: 212px;
   overflow: visible;
 }
 
-.dash .teeth path {
+.record .teeth path {
   fill: none;
   stroke: var(--dim);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
 
-.dash .teeth .pin {
+.record .teeth .pin {
   stroke: var(--accent);
   stroke-width: 2.5;
 }
 
-.dash .tick .pin {
-  animation: dash-tick var(--dur-fast) ease-out;
+.record .tick .pin {
+  animation: record-tick var(--dur-fast) ease-out;
 }
 
-@keyframes dash-tick {
+@keyframes record-tick {
   40% {
     transform: translateX(-4px);
   }
 }
 
-.dash .best {
-  padding-left: 1.125rem;
+/* The number stands level with the pin. The height is the wheel's, so a longer detail moves nothing below. */
+.record .best {
+  height: 212px;
+  padding: 79px 0 0 1.125rem;
 }
 
-.dash .num {
+.record .num {
   --h: 54px;
   display: flex;
   align-items: baseline;
@@ -98,11 +100,11 @@
 }
 
 /* A best like 102.5 needs the room. */
-.dash .num.long {
+.record .num.long {
   font-size: 2.5rem;
 }
 
-.dash .digit {
+.record .digit {
   display: block;
   width: 0.63em;
   height: var(--h);
@@ -110,39 +112,39 @@
   transition: width var(--dur) var(--ease);
 }
 
-.dash .digit.off {
+.record .digit.off {
   width: 0;
 }
 
-.dash .digit > span {
+.record .digit > span {
   display: block;
   transform: translateY(calc(var(--n, 0) * -1 * var(--h)));
   transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.12);
 }
 
-.dash .digit i {
+.record .digit i {
   display: block;
   height: var(--h);
   font-style: normal;
 }
 
-.dash .plus {
+.record .plus {
   display: block;
   width: 0;
   overflow: hidden;
   transition: width var(--dur);
 }
 
-.dash .plus.on {
+.record .plus.on {
   width: 0.64em;
 }
 
-.dash .part {
+.record .part {
   font-size: 1.125rem;
   letter-spacing: 0;
 }
 
-.dash .unit {
+.record .unit {
   margin-left: 0.4375rem;
   font-size: var(--fs-desc);
   font-weight: 400;
@@ -150,34 +152,25 @@
   color: var(--muted);
 }
 
-.dash .best p {
+.record .best p {
   font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--dim);
 }
 
-.dash .best .label {
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.dash .best .first {
-  white-space: nowrap;
-}
-
 /* Workouts: one strip of time over a ruler, sharp in the middle. */
-.dash .months {
+.record .months {
   margin-top: 2.25rem;
 }
 
-.dash h2 {
+.record h2 {
   font-size: var(--fs-item);
   line-height: 1.35;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 
-.dash .strip {
+.record .strip {
   position: relative;
   display: flex;
   margin-top: 0.5rem;
@@ -190,7 +183,7 @@
   mask: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
 }
 
-.dash .month {
+.record .month {
   position: relative;
   flex: 0 0 168px;
   height: 122px;
@@ -200,7 +193,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.dash .month span {
+.record .month span {
   position: absolute;
   inset: 16px 0 auto;
   will-change: transform, opacity;
@@ -208,7 +201,7 @@
   user-select: none;
 }
 
-.dash .month b {
+.record .month b {
   display: block;
   font-size: 1.875rem;
   line-height: 1.2;
@@ -216,14 +209,14 @@
   letter-spacing: -0.04em;
 }
 
-.dash .month small {
+.record .month small {
   display: block;
   font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--dim);
 }
 
-.dash .month svg {
+.record .month svg {
   position: absolute;
   left: 0;
   bottom: 12px;
@@ -232,38 +225,38 @@
   overflow: visible;
 }
 
-.dash .month path {
+.record .month path {
   fill: none;
   stroke: var(--line-2);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
 
-.dash .month .done {
+.record .month .done {
   stroke: var(--dim);
   stroke-width: 2;
   transition: stroke var(--dur);
 }
 
-.dash .month.on .done {
+.record .month.on .done {
   stroke: var(--accent);
 }
 
 /* The masks would cut a focus ring off, so the pin and the month name show focus instead. */
-.dash .wheel:focus-visible,
-.dash .strip:focus-visible {
+.record .wheel:focus-visible,
+.record .strip:focus-visible {
   outline: none;
 }
 
-.dash .lifts:has(.wheel:focus-visible) .pin {
+.record .lifts:has(.wheel:focus-visible) .pin {
   stroke-width: 4;
 }
 
-.dash .months:has(.strip:focus-visible) .on b {
+.record .months:has(.strip:focus-visible) .on b {
   color: var(--accent);
 }
 
-.dash .toggle {
+.record .toggle {
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -276,33 +269,33 @@
   transition: background-color var(--dur-fast);
 }
 
-.dash .toggle .icon {
+.record .toggle .icon {
   width: 1rem;
   height: 1rem;
   transform: rotate(90deg);
   transition: transform var(--dur);
 }
 
-.dash .toggle[aria-expanded='true'] .icon {
+.record .toggle[aria-expanded='true'] .icon {
   transform: rotate(270deg);
 }
 
-.dash .toggle:disabled {
+.record .toggle:disabled {
   cursor: default;
   color: var(--dim);
 }
 
-.dash .toggle:disabled .icon {
+.record .toggle:disabled .icon {
   display: none;
 }
 
 @media (hover: hover) {
-  .dash .toggle:enabled:hover {
+  .record .toggle:enabled:hover {
     background: var(--plate);
   }
 }
 
-.dash .list {
+.record .list {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
@@ -311,24 +304,24 @@
     visibility var(--dur);
 }
 
-.dash .list.show {
+.record .list.show {
   grid-template-rows: 1fr;
   visibility: visible;
 }
 
-.dash .list > div {
+.record .list > div {
   min-height: 0;
   overflow: hidden;
 }
 
-.dash .list ul {
+.record .list ul {
   columns: 2;
   column-gap: 1.25rem;
   padding-top: 0.625rem;
   border-top: 1px solid var(--line);
 }
 
-.dash .list li {
+.record .list li {
   display: flex;
   gap: 0.625rem;
   padding: 0.25rem 0;
@@ -336,11 +329,11 @@
   font-size: var(--fs-small);
   line-height: 1.375rem;
   color: var(--body);
-  animation: dash-up var(--dur) backwards;
+  animation: record-up var(--dur) backwards;
   animation-delay: calc(var(--i) * 14ms);
 }
 
-.dash .list time {
+.record .list time {
   flex: none;
   width: 1.125rem;
   text-align: right;
@@ -348,7 +341,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes dash-up {
+@keyframes record-up {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -356,19 +349,15 @@
 }
 
 @media (max-width: 350px) {
-  .dash .wheel span {
+  .record .wheel span {
     font-size: 1rem;
   }
 
-  .dash .num {
+  .record .num {
     font-size: 2.75rem;
   }
 
-  .dash .num.long {
+  .record .num.long {
     font-size: 2rem;
-  }
-
-  .dash .best .first {
-    white-space: normal;
   }
 }

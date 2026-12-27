@@ -1,15 +1,15 @@
 import { formatDate } from './dates';
 
-/** What traininglogs hands out for the Fitness dashboard, and nothing more: see `/public/dashboard` there. */
+/** What the Personal Record page holds, and all it holds: src/lib/training-db.ts reads it when the site builds. */
 export interface Lift {
   name: string;
+  /** What sets it apart from others with the same name: `Cable, wide grip`. Can be empty. */
+  detail: string;
   best: number;
   unit: 'kg' | 'reps';
   /** Reps done at the best weight. Null for a lift counted in reps. */
   reps: number | null;
   date: string;
-  /** The best on the first day the lift was logged. Null until it has been beaten. */
-  first: number | null;
   /** The weight was added on top of bodyweight. */
   added: boolean;
 }
@@ -19,9 +19,18 @@ export interface Workout {
   focus: string;
 }
 
-export interface Dashboard {
+export interface Records {
   lifts: Lift[];
   workouts: Workout[];
+}
+
+/** One exercise's best set, as the database query returns it. `days` is how many days it was trained. */
+export interface RecordRow {
+  exercise: string;
+  kg: number;
+  reps: number;
+  date: string;
+  days: number;
 }
 
 export interface Month {
@@ -51,31 +60,112 @@ const monthNames = [
 
 const isDay = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(value);
-const isCount = (value: unknown): value is number =>
-  typeof value === 'number' && value > 0 && value < 1000;
+const isCount = (value: unknown): value is number => typeof value === 'number' && value > 0 && value < 1000;
 
 const isLift = (value: Partial<Lift> | null): value is Lift =>
   !!value &&
   typeof value.name === 'string' &&
+  typeof value.detail === 'string' &&
   isCount(value.best) &&
   (value.unit === 'kg' || value.unit === 'reps') &&
   (value.reps === null || isCount(value.reps)) &&
   isDay(value.date) &&
-  (value.first === null || isCount(value.first)) &&
   typeof value.added === 'boolean';
 
 const isWorkout = (value: Partial<Workout> | null): value is Workout =>
   !!value && isDay(value.date) && typeof value.focus === 'string';
 
-/** The answer from the app if it is whole and usable, otherwise null, and the saved numbers stay. */
-export function readDashboard(value: unknown): Dashboard | null {
-  const data = value as Partial<Dashboard> | null;
+/** The records if they are whole and usable, otherwise null. */
+export function checkRecords(value: unknown): Records | null {
+  const data = value as Partial<Records> | null;
   if (!Array.isArray(data?.lifts) || !Array.isArray(data.workouts)) return null;
   const { lifts, workouts } = data;
   return lifts.length > 0 && workouts.length > 0 && lifts.every(isLift) && workouts.every(isWorkout)
     ? { lifts, workouts }
     : null;
 }
+
+/** The lifts that lead the wheel, in this order. Every other exercise follows, the most trained first. */
+const leading = [
+  'Pull-up (Weighted)',
+  'Squat (Barbell)',
+  'Deadlift (Barbell)',
+  'Bench Press (Barbell)',
+  'Overhead Press (Barbell)',
+  'Chin-up (Weighted)',
+  'Pull-up (Bodyweight)',
+  'Romanian Deadlift (Barbell)',
+  'Pendlay Row (Barbell, Deficit)',
+  'Leg Press (Machine)',
+];
+
+/** `EZ Bar` becomes `EZ bar`: only the first word and words in capitals keep theirs. */
+const sentence = (text: string) =>
+  text
+    .split(' ')
+    .map((word, i) => (i === 0 || /^[A-Z]{2,}\b/.test(word) ? word : word.toLowerCase()))
+    .join(' ');
+
+/** Splits the app's `Row (Cable, Wide Grip)` into a name for the wheel and a detail to show beside it. */
+export function labelsOf(exercise: string) {
+  const [, name, detail = ''] = exercise.match(/^(.*?)\s*(?:\((.*)\))?$/)!;
+  return detail === 'Weighted'
+    ? { name: `Weighted ${name.toLowerCase()}`, detail: '' }
+    : { name: sentence(name), detail: sentence(detail) };
+}
+
+export function toRecords(rows: RecordRow[], workouts: Workout[]): Records {
+  const place = ({ exercise }: RecordRow) => (leading.includes(exercise) ? leading.indexOf(exercise) : leading.length);
+  const lifts = [...rows]
+    .sort((a, b) => place(a) - place(b) || b.days - a.days || a.exercise.localeCompare(b.exercise))
+    .map(({ exercise, kg, reps, date }): Lift => ({
+      ...labelsOf(exercise),
+      best: kg > 0 ? kg : reps,
+      unit: kg > 0 ? 'kg' : 'reps',
+      reps: kg > 0 ? reps : null,
+      date,
+      added: kg > 0 && /\((Weighted|Bodyweight)/.test(exercise),
+    }));
+  return { lifts, workouts };
+}
+
+/** What the page last published, taken from its own HTML. */
+export function recordsIn(html: string): Records | null {
+  const json = html.match(/<script type="application\/json" id="records">(.*?)<\/script>/s)?.[1];
+  try {
+    return json ? checkRecords(JSON.parse(json)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface Sources {
+  /** Null when this build has no password, as in every preview and test. */
+  database: (() => Promise<Records>) | null;
+  published: () => Promise<string>;
+  saved: Records;
+  log: (line: string) => void;
+}
+
+/** The newest numbers this build can get. It never fails: the site matters more than a fresh number. */
+export async function latestRecords({ database, published, saved, log }: Sources): Promise<Records> {
+  if (!database) {
+    log('No database password in this build, so the page shows the numbers saved in the repo.');
+    return saved;
+  }
+  try {
+    const records = checkRecords(await database());
+    if (!records) throw new Error('the answer was empty or unusable');
+    log(`Fresh from the database: ${records.lifts.length} records, ${records.workouts.length} workouts.`);
+    return records;
+  } catch (error) {
+    log(`WARNING: COULD NOT READ THE DATABASE (${(error as Error).message}). The numbers are not fresh.`);
+  }
+  const last = recordsIn(await published().catch(() => ''));
+  log(last ? 'Keeping the numbers that are live on the site now.' : 'Using the numbers saved in the repo.');
+  return last ?? saved;
+}
+
 
 /** Every month from the first workout to the newest, months without one included. */
 export function monthsOf(workouts: Workout[]): Month[] {
@@ -108,17 +198,15 @@ export const opensOn = (lifts: Lift[]) => Math.min(2, lifts.length - 1);
 export const liftStep = 44;
 export const monthStep = 168;
 
-const amount = ({ added, unit }: Lift, value: number) => `${added ? '+' : ''}${value} ${unit}`;
-
 /** What stands beside the wheel for one lift. `digits` is the whole part, padded to three places. */
 export function recordOf(lift: Lift) {
   const day = formatDate(new Date(`${lift.date}T00:00:00Z`));
   return {
     digits: [...String(Math.floor(lift.best)).padStart(3, ' ')],
     part: String(Number((lift.best % 1).toFixed(2))).slice(1),
-    how: lift.reps ? `${lift.reps} ${lift.reps === 1 ? 'rep' : 'reps'}, ${day}` : `Bodyweight, ${day}`,
-    first: lift.first ? `First logged: ${amount(lift, lift.first)}` : '\u00a0',
-    said: `${lift.name} personal record: ${amount(lift, lift.best)}`,
+    how: lift.reps ? `${lift.reps} ${lift.reps === 1 ? 'rep' : 'reps'}, ${day}` : day,
+    detail: lift.detail,
+    said: `${lift.name}${lift.detail && `, ${lift.detail}`}: ${lift.added ? '+' : ''}${lift.best} ${lift.unit}`,
   };
 }
 

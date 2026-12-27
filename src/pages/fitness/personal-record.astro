@@ -1,12 +1,13 @@
 ---
-import '../../styles/dashboard.css';
+import '../../styles/personal-record.css';
 import { site } from '../../data/site';
 import DocHead from '../../components/DocHead.astro';
 import Icon from '../../components/Icon.astro';
 import ShellLayout from '../../layouts/ShellLayout.astro';
-import saved from '../../data/dashboard.json';
+import saved from '../../data/personal-record.json';
 import {
   countOf,
+  latestRecords,
   liftStep,
   monthsOf,
   monthStep,
@@ -16,38 +17,55 @@ import {
   recordOf,
   rulerOf,
   teethAt,
-  type Lift,
-} from '../../lib/dashboard';
+  type Records,
+} from '../../lib/personal-record';
 import { getPublished, sides } from '../../lib/pages';
+import { readTraining } from '../../lib/training-db';
 
 const { label, dir } = sides.fit;
 const pages = await getPublished();
 
-// The page arrives drawn: one lift chosen with its record, and the newest month. The script takes over from there.
-const lifts = saved.lifts as Lift[];
+const password = process.env.WEBSITE_READER_PASSWORD;
+const records = await latestRecords({
+  database: password ? () => readTraining(password) : null,
+  published: async () => {
+    const response = await fetch(new URL(site.personalRecord, Astro.site), { signal: AbortSignal.timeout(10_000) });
+    return response.ok ? response.text() : '';
+  },
+  saved: saved as Records,
+  log: (line) => console.log(`[personal record] ${line}`),
+});
+
+// The page arrives drawn: one lift chosen with its best, and the newest month. The script takes over from there.
+const { lifts } = records;
 const chosen = opensOn(lifts);
 const record = recordOf(lifts[chosen]);
-const months = monthsOf(saved.workouts);
+const months = monthsOf(records.workouts);
 const newest = months.length - 1;
 ---
 
 <ShellLayout
-  title={`${label} Dashboard | ${site.name}`}
+  title={`Personal Record | ${site.name}`}
   description="My best lifts and every workout, month by month."
   side="fit"
-  crumbs={[{ label, href: `/${dir}/` }, { label: 'Dashboard' }]}
+  crumbs={[{ label, href: `/${dir}/` }, { label: 'Personal Record' }]}
   pages={pages}
-  current={site.dashboard}
+  current={site.personalRecord}
 >
-  <div class="dash" data-latest={site.dashboardData}>
-    <div class="dash-in">
-      <DocHead title="Dashboard" />
+  <div class="record">
+    <div class="record-in">
+      <DocHead title="Personal Record" />
 
-      <section class="lifts" aria-label="Personal records">
+      <section class="lifts" aria-label="Lifts">
         <ul class="wheel" role="listbox" tabindex="0" aria-label="Exercise" aria-activedescendant={`lift-${chosen}`}>
           {
             lifts.map((lift, i) => (
-              <li id={`lift-${i}`} role="option" aria-selected={i === chosen ? 'true' : 'false'}>
+              <li
+                id={`lift-${i}`}
+                role="option"
+                aria-label={[lift.name, lift.detail].filter(Boolean).join(', ')}
+                aria-selected={i === chosen ? 'true' : 'false'}
+              >
                 <span style={onDrum(i - chosen)}>{lift.name}</span>
               </li>
             ))
@@ -58,7 +76,6 @@ const newest = months.length - 1;
           <path class="pin" d="M0 106H22"></path>
         </svg>
         <div class="best">
-          <p class="label">Personal record</p>
           <div class:list={['num', { long: record.part }]} aria-hidden="true">
             <span class:list={['plus', { on: lifts[chosen].added }]}>+</span>
             {
@@ -72,7 +89,7 @@ const newest = months.length - 1;
             <span class="unit">{lifts[chosen].unit}</span>
           </div>
           <p class="how">{record.how}</p>
-          <p class="first">{record.first}</p>
+          <p class="detail">{record.detail}</p>
           <p class="said sr-only" aria-live="polite">{record.said}</p>
         </div>
       </section>
@@ -110,20 +127,15 @@ const newest = months.length - 1;
         document.querySelector('.wheel').scrollTop = top;
         document.querySelector('.strip').scrollLeft = 1e6;
       </script>
+      <script type="application/json" id="records" is:inline set:html={JSON.stringify(records).replaceAll('<', '\\u003c')} />
     </div>
   </div>
 </ShellLayout>
 
 <script>
-  import saved from '../../data/dashboard.json';
-  import { readDashboard, type Dashboard } from '../../lib/dashboard';
-  import { startDashboard } from '../../lib/dashboard-view';
+  import type { Records } from '../../lib/personal-record';
+  import { startPersonalRecord } from '../../lib/personal-record-view';
 
-  const root = document.querySelector<HTMLElement>('.dash')!;
-  // The saved numbers show at once and stay if the app can't be reached.
-  const latest = fetch(root.dataset.latest!, { credentials: 'omit' })
-    .then((response) => (response.ok ? response.json() : null))
-    .then(readDashboard)
-    .catch(() => null);
-  startDashboard(root, saved as Dashboard, latest);
+  const records: Records = JSON.parse(document.getElementById('records')!.textContent!);
+  startPersonalRecord(document.querySelector<HTMLElement>('.record')!, records);
 </script>

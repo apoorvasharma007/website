@@ -28,13 +28,12 @@ const pages = [
   '/tech/projects/traininglogs/',
   '/tech/knowledge-base/system-design/caching/',
   '/fitness/knowledge-base/training/foundations/principles/',
-  '/fitness/dashboard/',
+  '/fitness/personal-record/',
 ];
 
 for (const screen of screens) {
   for (const path of pages) {
     test(`${path} fits ${screen.name} (${screen.width}px) with no sideways scroll`, async ({ page }) => {
-      await page.route('**/public/dashboard', (route) => route.abort());
       await page.setViewportSize({ width: screen.width, height: screen.height });
       await page.goto(path);
       await expect(page.locator('footer')).toBeVisible();

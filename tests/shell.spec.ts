@@ -137,7 +137,7 @@ test('only the group holding the current page is open', async ({ page }) => {
   await expect(tree.getByRole('link', { name: 'Caching Strategies' })).toHaveAttribute('aria-current', 'page');
   await expect(tree.getByRole('link', { name: 'Training', exact: true })).toBeHidden();
   await tree.getByRole('button', { name: 'Fitness' }).click();
-  await expect(tree.getByRole('link', { name: 'Dashboard' })).toBeVisible();
+  await expect(tree.getByRole('link', { name: 'Personal Record' })).toBeVisible();
 });
 
 test('phone menu slides in, and Escape closes it', async ({ page }) => {
@@ -246,12 +246,12 @@ test('Fitness lists the written chapter as a link and the coming ones as plain t
   await expect(page.locator('.prose ol li')).toHaveCount(9);
 });
 
-test('Fitness overview links the dashboard and marks Programs as soon', async ({ page }) => {
+test('Fitness overview links Personal Record and marks Programs as soon', async ({ page }) => {
   await page.goto('/fitness/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
-  const dashboard = page.locator('.rows .row', { hasText: 'Dashboard' });
-  await expect(dashboard).toHaveAttribute('href', '/fitness/dashboard/');
-  await expect(dashboard).not.toHaveAttribute('target', '_blank');
+  const records = page.locator('.rows .row', { hasText: 'Personal Record' });
+  await expect(records).toHaveAttribute('href', '/fitness/personal-record/');
+  await expect(records).not.toHaveAttribute('target', '_blank');
   await expect(page.locator('.rows .row.soon .word')).toHaveText(['ProgramsSoon', 'BlogSoon']);
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Fitness/Overview');
 });
