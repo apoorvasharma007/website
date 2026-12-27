@@ -11,7 +11,7 @@ export const heroScenes = [
     side: 'fit',
     lead: 'i love',
     phrase: 'Working Out',
-    caption: 'Squats, pull-ups, rings, wrestling and a lot of falling over.',
+    caption: 'Squats, pull-ups, rings, wrestling and a lot of falling over',
     art: '/art/clean-and-jerk.svg',
   },
 ] as const;

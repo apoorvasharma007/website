@@ -62,8 +62,8 @@ to Fitness after about 7 seconds, then back and forth every 8 seconds in step wi
 
 Fixed: everything above. That includes the hero name, the art and its positioning, the spotlight, the
 sticker tilt, the carousel timing (it is matched to the SVG loops), the order of the rows, and the captions
-and descriptions (Apoorva's own words). The three rows' short lines and the Building Tech caption end without
-a period (2026-12-27).
+and descriptions (Apoorva's own words). The three rows' short lines and both captions end without a period
+(2026-12-27).
 
 Typos in the Home text (`src/data/home.ts`) are fixed by `website-code`, never by `website-content`.
 
