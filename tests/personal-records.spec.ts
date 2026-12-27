@@ -118,14 +118,14 @@ test('Fitness leads to Personal Records on this site, from the overview and the 
   await expect(link).not.toHaveAttribute('target', '_blank');
 });
 
-test('the page fetches nothing from another site', async ({ page }) => {
-  const away: string[] = [];
+test('the page asks nobody for numbers once it is open', async ({ page }) => {
+  const asked: string[] = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).origin !== new URL(page.url() === 'about:blank' ? request.url() : page.url()).origin) away.push(request.url());
+    if (['fetch', 'xhr', 'websocket'].includes(request.resourceType())) asked.push(request.url());
   });
   await page.goto(url);
   await page.waitForLoadState('networkidle');
-  expect(away).toEqual([]);
+  expect(asked).toEqual([]);
 });
 
 /** What the page shows before anyone touches it: the third lift with its record, and the newest month. */
