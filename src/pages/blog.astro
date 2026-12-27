@@ -5,4 +5,4 @@ import { blog, blogItems, getPublished } from '../lib/pages';
 const pages = await getPublished();
 ---
 
-<SectionList title={blog.label} intro={blog.intro} side="blog" url={blog.url} pages={pages} items={blogItems(pages)} />
+<SectionList title={blog.label} side="blog" url={blog.url} pages={pages} items={blogItems(pages)} />

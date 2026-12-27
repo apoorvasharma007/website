@@ -1,4 +1,5 @@
 ---
+import { sideRows } from '../data/home';
 import { site } from '../data/site';
 import Doc from './Doc.astro';
 import DocHead from './DocHead.astro';
@@ -9,14 +10,14 @@ import type { ListItem, Page } from '../lib/pages';
 
 interface Props {
   title: string;
-  intro: string;
   side: Page['data']['side'] | 'blog';
   url: string;
   pages: Page[];
   items: ListItem[];
 }
 
-const { title, intro, side, url, pages, items } = Astro.props;
+const { title, side, url, pages, items } = Astro.props;
+const intro = sideRows.find((row) => row.side === side)!.description;
 ---
 
 <ShellLayout

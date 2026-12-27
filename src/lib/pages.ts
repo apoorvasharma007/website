@@ -17,17 +17,15 @@ export const sides = {
   tech: {
     label: 'Tech',
     dir: 'tech',
-    intro: "My understanding of the tech topics I'm learning.",
   },
   fit: {
     label: 'Fitness',
     dir: 'fitness',
-    intro: 'In the gym since 7 Jan 2019, and this is my 50 cents on training.',
   },
 } as const;
 
 /** The third section. Its pages live in src/content/pages/blog/, whichever side they are about. */
-export const blog = { label: 'Blog', url: '/blog/', intro: 'Unfiltered opinions and unconfirmed theories.' } as const;
+export const blog = { label: 'Blog', url: '/blog/' } as const;
 
 /** Pages on a side that are not Markdown files. They follow the last published article. */
 const extras: Partial<Record<Side, { title: string; description: string; href: string }[]>> = {

@@ -16,6 +16,7 @@ export const heroScenes = [
   },
 ] as const;
 
+/** Each description also opens its section's own page, so changing it here changes both. */
 export const sideRows = [
   {
     side: 'tech',

@@ -10,8 +10,8 @@ export function getStaticPaths() {
 }
 
 const { side } = Astro.props;
-const { label, dir, intro } = sides[side];
+const { label, dir } = sides[side];
 const pages = await getPublished();
 ---
 
-<SectionList title={label} intro={intro} side={side} url={`/${dir}/`} pages={pages} items={sideItems(pages, side)} />
+<SectionList title={label} side={side} url={`/${dir}/`} pages={pages} items={sideItems(pages, side)} />

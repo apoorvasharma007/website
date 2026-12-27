@@ -74,7 +74,8 @@ reduced motion, SVG animations) and `tests/swipe.chromium.spec.ts`.
 The three sections. Each opens straight onto its pages, with no level in between (Apoorva, 2026-12-27).
 
 Fixed:
-- The title, one line about the section, then one row per page. A row is the title in the Overview's heavy,
+- The title, the section's description from Home (`sideRows` in `src/data/home.ts`, for now, until Apoorva has
+  something else to say there), then one row per page. A row is the title in the Overview's heavy,
   tight Inter at tile size (`--fs-item`), the page's one-line description under it, and the grey plate on hover.
 - Tech lists its pages by `order`. Fitness lists its published articles, then Personal Records, then the titles
   still to be written, greyed, with the "Soon" tag and no link.

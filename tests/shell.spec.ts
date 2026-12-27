@@ -430,6 +430,18 @@ test("Blog is the yellow of the Résumé button, on its dot and its Home row, in
   }
 });
 
+test('each section page opens with the same description as its row on Home', async ({ page }) => {
+  await page.goto('/');
+  const rows = await page.locator('.rows .row').evaluateAll((all) =>
+    all.map((row) => ({ href: row.getAttribute('href')!, text: row.querySelector('.row-text')!.textContent!.trim() })),
+  );
+  expect(rows).toHaveLength(3);
+  for (const { href, text } of rows) {
+    await page.goto(href);
+    await expect(page.locator('.intro')).toHaveText(text);
+  }
+});
+
 test('a row has a pressed glow for touch and no row is lit by scrolling', async ({ page }) => {
   await page.goto('/');
   const pressed = await page.evaluate(() =>
