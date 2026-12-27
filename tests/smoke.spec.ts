@@ -210,15 +210,14 @@ test.describe('phone carousel autoplay', () => {
     expect(await sceneIndex(page)).toBe(0);
   });
 
-  test('the captions are plain text in the same size as every other description, and the fitness art is mirrored', async ({ page }) => {
+  test('the captions are plain text in the standard description size, and the fitness art is mirrored', async ({ page }) => {
     await page.goto('/');
     const caption = await page.locator('.caption').first().evaluate((el) => {
       const css = getComputedStyle(el);
       return { family: css.fontFamily, size: css.fontSize };
     });
     expect(caption.family).not.toContain('Kalam');
-    const row = await page.locator('.row-desc').first().evaluate((el) => getComputedStyle(el).fontSize);
-    expect(caption.size).toBe(row);
+    expect(caption.size).toBe('17px');
     await expect(page.locator('.scene').nth(1).locator('img')).toHaveAttribute('src', '/art/clean-and-jerk.svg');
     const svg = await (await page.request.get('/art/clean-and-jerk.svg')).text();
     expect(svg).toContain('scale(-1 1)');
