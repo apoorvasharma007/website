@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { sideRows } from '../src/data/home';
 
 // Pages under system-design, training, building-traininglogs and projects/traininglogs are samples from
 // tests/pages. They exist only in the test build.
@@ -430,15 +431,13 @@ test("Blog is the yellow of the Résumé button, on its dot and its Home row, in
   }
 });
 
-test('each section page opens with the same description as its row on Home', async ({ page }) => {
+test('Home shows the short line of each section, and the section page opens with its own', async ({ page }) => {
   await page.goto('/');
-  const rows = await page.locator('.rows .row').evaluateAll((all) =>
-    all.map((row) => ({ href: row.getAttribute('href')!, text: row.querySelector('.row-text')!.textContent!.trim() })),
-  );
-  expect(rows).toHaveLength(3);
-  for (const { href, text } of rows) {
+  await expect(page.locator('.rows .row-text')).toHaveText(sideRows.map((row) => row.description));
+  for (const { href, description, overview } of sideRows) {
+    expect(description).not.toMatch(/[.]$/);
     await page.goto(href);
-    await expect(page.locator('.intro')).toHaveText(text);
+    await expect(page.locator('.intro')).toHaveText(overview);
   }
 });
 

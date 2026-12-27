@@ -62,7 +62,8 @@ to Fitness after about 7 seconds, then back and forth every 8 seconds in step wi
 
 Fixed: everything above. That includes the hero name, the art and its positioning, the spotlight, the
 sticker tilt, the carousel timing (it is matched to the SVG loops), the order of the rows, and the captions
-and descriptions (Apoorva's own words, 2026-10-16).
+and descriptions (Apoorva's own words). The three rows' short lines and the Building Tech caption end without
+a period (2026-12-27).
 
 Typos in the Home text (`src/data/home.ts`) are fixed by `website-code`, never by `website-content`.
 
@@ -74,9 +75,8 @@ reduced motion, SVG animations) and `tests/swipe.chromium.spec.ts`.
 The three sections. Each opens straight onto its pages, with no level in between (Apoorva, 2026-12-27).
 
 Fixed:
-- The title, the section's description from Home (`sideRows` in `src/data/home.ts`, for now, until Apoorva has
-  something else to say there), then one row per page. A row is the title in the Overview's heavy,
-  tight Inter at tile size (`--fs-item`), the page's one-line description under it, and the grey plate on hover.
+- The title, the section's `overview` line (`sideRows` in `src/data/home.ts`, beside its short line for Home),
+  then one row per page. A row is the title in the Overview's heavy, tight Inter at tile size (`--fs-item`), the page's one-line description under it, and the grey plate on hover.
 - Tech lists its pages by `order`. Fitness lists its published articles, then Personal Records, then the titles
   still to be written, greyed, with the "Soon" tag and no link.
 - Blog lists every post, newest first, with its date. With no posts it says "No posts yet." and nothing more.
