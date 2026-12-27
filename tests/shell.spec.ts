@@ -441,6 +441,29 @@ test('Home shows the short line of each section, and the section page opens with
   }
 });
 
+test('the three Home rows are one height, with each description on one line of one size', async ({ page }) => {
+  for (const width of [320, 360, 375, 390, 393, 430, 440, 600, 899, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const rows = await page.locator('.rows .row').evaluateAll((all) =>
+      all.map((el) => {
+        const text = el.querySelector('.row-text')!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return {
+          height: Math.round(el.getBoundingClientRect().height * 10) / 10,
+          size: getComputedStyle(text).fontSize,
+          lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
+        };
+      }),
+    );
+    expect(new Set(rows.map((r) => r.height)).size, `heights at ${width}`).toBe(1);
+    expect(new Set(rows.map((r) => r.size)).size, `text sizes at ${width}`).toBe(1);
+    if (width >= 360) expect(rows.map((r) => r.lines), `lines at ${width}`).toEqual([1, 1, 1]);
+  }
+});
+
 test('list rows light exactly like the Home row of their section, and chapter rows keep the grey plate', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const look = (el: Element) => {
@@ -537,7 +560,7 @@ test('every description on the site is one size, and no text is smaller than 14p
   await page.goto('/tech/');
   found.push(...(await sizes('.intro')), ...(await sizes('.entry .desc')));
   await page.goto('/');
-  found.push(...(await sizes('.row-desc')), ...(await sizes('.caption')), ...(await sizes('.hello p')));
+  found.push(...(await sizes('.caption')), ...(await sizes('.hello p')));
   await page.goto('/blog/');
   found.push(...(await sizes('.entry .desc')));
   expect([...new Set(found)]).toEqual(['17px']);

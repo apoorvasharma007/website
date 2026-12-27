@@ -363,7 +363,11 @@ const socials = [
     }
   }
 
+  /* One height for the three rows, however their lines wrap. */
   .rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
     margin-top: var(--space-section);
     border-top: 1px solid var(--line);
   }
@@ -380,17 +384,21 @@ const socials = [
 
   .row-text {
     flex: 1 1 16rem;
-    max-width: 21rem;
+    max-width: 23.5rem;
   }
 
   @media (max-width: 899px) {
     .row {
       flex-direction: column;
       align-items: flex-start;
+      justify-content: center;
     }
 
+    /* On a narrow phone the lines shrink together, just enough for Blog's, the longest, to stay on one line. */
     .row-text {
       flex: none;
+      max-width: none;
+      font-size: clamp(var(--fs-small), calc((100vw - 2 * var(--gutter)) / 21.9), var(--fs-desc));
     }
   }
 
