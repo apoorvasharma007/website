@@ -1,6 +1,6 @@
 import { formatDate } from './dates';
 
-/** What the Personal Record page holds, and all it holds: src/lib/training-db.ts reads it when the site builds. */
+/** What the Personal Records page holds, and all it holds: src/lib/training-db.ts reads it when the site builds. */
 export interface Lift {
   name: string;
   /** What sets it apart from others with the same name: `Cable, wide grip`. Can be empty. */

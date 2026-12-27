@@ -11,7 +11,7 @@ import {
   type Lift,
   type Month,
   type Records,
-} from './personal-record';
+} from './personal-records';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -186,7 +186,7 @@ function monthStrip(root: HTMLElement, months: Month[]) {
 }
 
 /** The page arrives drawn, with the opening lift and the newest month in place. This makes it turn. */
-export function startPersonalRecord(root: HTMLElement, records: Records) {
+export function startPersonalRecords(root: HTMLElement, records: Records) {
   liftWheel(root.querySelector<HTMLElement>('.lifts')!, records.lifts);
   monthStrip(root.querySelector<HTMLElement>('.months')!, monthsOf(records.workouts));
 }

@@ -62,7 +62,7 @@ const groups: Record<Side, Group[]> = {
       ],
     },
     { label: 'Programs', blurb: 'Plans I follow, with sources.', type: 'Program', dir: 'programs' },
-    { label: 'Personal Record', blurb: 'See my most recent lifts.', href: site.personalRecord },
+    { label: 'Personal Records', blurb: 'See my most recent lifts.', href: site.personalRecords },
     { label: 'Blog', blurb: 'Watching my ideas evolve.', type: 'Blog' },
   ],
 };

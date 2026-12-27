@@ -82,7 +82,7 @@ Fixed:
 
 Guarded by: the group list tests in `tests/shell.spec.ts`.
 
-## Personal Record (`src/pages/fitness/personal-record.astro`)
+## Personal Records (`src/pages/fitness/personal-records.astro`)
 
 Approved by Apoorva on a mockup, 2026-12-27. Small and calm on purpose: big or crowded versions were turned
 down.
@@ -101,14 +101,14 @@ Fixed:
   goes by reps. A set with 0 reps is a miss and never counts. An exercise with no record doesn't show.
 - The build fetches the numbers from the traininglogs database, and the page itself fetches nothing. If the
   database can't be read, the build still passes: it keeps the numbers live on the site, or else
-  `src/data/personal-record.json`, and its log says WARNING. Previews and tests always use that file.
+  `src/data/personal-records.json`, and its log says WARNING. Previews and tests always use that file.
 - The build signs in as `website_reader`, made by `scripts/website-reader.sql`, which can read those numbers and
   nothing else.
 - The page arrives with the third lift and the newest month already in place, in the HTML itself. Nothing rolls
   in, and no blank, zero or "Nothing logged" shows on the way (Apoorva, 2026-12-27).
 - With reduced motion on, both lists jump instead of rolling.
 
-Guarded by: `tests/personal-record.spec.ts`.
+Guarded by: `tests/personal-records.spec.ts`.
 
 ## Numbered lists (`src/styles/prose.css`)
 

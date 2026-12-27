@@ -28,7 +28,7 @@ const pages = [
   '/tech/projects/traininglogs/',
   '/tech/knowledge-base/system-design/caching/',
   '/fitness/knowledge-base/training/foundations/principles/',
-  '/fitness/personal-record/',
+  '/fitness/personal-records/',
 ];
 
 for (const screen of screens) {

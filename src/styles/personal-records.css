@@ -1,4 +1,4 @@
-/* The Personal Record page. The workouts list is drawn in the browser, so these rules can't be scoped to a component. */
+/* The Personal Records page. The workouts list is drawn in the browser, so these rules can't be scoped to a component. */
 .record {
   max-width: var(--wrap-doc);
   margin: 0 auto;

@@ -1,10 +1,10 @@
 /**
- * Reads the Personal Record page's numbers from the traininglogs database while the site builds. Nothing
+ * Reads the Personal Records page's numbers from the traininglogs database while the site builds. Nothing
  * here reaches a browser. The login is `website_reader` (scripts/website-reader.sql): it can read two views
  * and nothing else. Its password is a build secret on Cloudflare, for production builds only.
  */
 import postgres from 'postgres';
-import { toRecords, type RecordRow, type Records, type Workout } from './personal-record';
+import { toRecords, type RecordRow, type Records, type Workout } from './personal-records';
 
 const project = 'rjmkdhmvmbbpkmjrqrdc';
 // Supabase's shared poolers for the project's region. The other one answers that it doesn't know the project.

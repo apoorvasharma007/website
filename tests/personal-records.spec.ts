@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { countOf, latestRecords, monthsOf, recordOf, recordsIn, toRecords, type Records } from '../src/lib/personal-record';
+import { countOf, latestRecords, monthsOf, recordOf, recordsIn, toRecords, type Records } from '../src/lib/personal-records';
 
-const url = '/fitness/personal-record/';
-const saved: Records = JSON.parse(readFileSync('src/data/personal-record.json', 'utf8'));
+const url = '/fitness/personal-records/';
+const saved: Records = JSON.parse(readFileSync('src/data/personal-records.json', 'utf8'));
 const months = monthsOf(saved.workouts);
 
 const month = (page: Page) => page.locator('.month.on b');
@@ -106,14 +106,14 @@ test('the built page carries the numbers, and nothing built names the database',
   }
 });
 
-test('Fitness leads to Personal Record on this site, from the overview and the sidebar', async ({ page }) => {
+test('Fitness leads to Personal Records on this site, from the overview and the sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/fitness/');
-  await page.locator('.rows .row', { hasText: 'Personal Record' }).click();
+  await page.locator('.rows .row', { hasText: 'Personal Records' }).click();
   await expect(page).toHaveURL(url);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personal Record');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Fitness/Personal Record');
-  const link = page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Personal Record' });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personal Records');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Fitness/Personal Records');
+  const link = page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Personal Records' });
   await expect(link).toHaveAttribute('aria-current', 'page');
   await expect(link).not.toHaveAttribute('target', '_blank');
 });
@@ -290,7 +290,7 @@ test('the ruler has one mark per day, and the days with a workout stand out', as
 test('with reduced motion both lists start where they end up', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(url);
-  const newest = saved.workouts.at(-1).date.slice(0, 7);
+  const newest = saved.workouts.at(-1)!.date.slice(0, 7);
   await expect(page.locator('.wheel [aria-selected="true"]')).toHaveText(saved.lifts[2].name);
   const at = await page.locator('.strip').evaluate((el) => [el.scrollLeft, el.scrollWidth - el.clientWidth]);
   expect(Math.abs(at[0] - at[1])).toBeLessThan(2);

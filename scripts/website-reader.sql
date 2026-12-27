@@ -1,4 +1,4 @@
--- The read-only login the site's build uses to fetch the Personal Record page's numbers.
+-- The read-only login the site's build uses to fetch the Personal Records page's numbers.
 -- Run once on the traininglogs production database, with Apoorva's yes, as the postgres role:
 --   psql -v owner="'<their users.id>'" -f scripts/website-reader.sql
 -- It makes one schema, two views and one login. It changes no table and no row.

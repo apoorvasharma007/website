@@ -1,10 +1,10 @@
 ---
-import '../../styles/personal-record.css';
+import '../../styles/personal-records.css';
 import { site } from '../../data/site';
 import DocHead from '../../components/DocHead.astro';
 import Icon from '../../components/Icon.astro';
 import ShellLayout from '../../layouts/ShellLayout.astro';
-import saved from '../../data/personal-record.json';
+import saved from '../../data/personal-records.json';
 import {
   countOf,
   latestRecords,
@@ -18,7 +18,7 @@ import {
   rulerOf,
   teethAt,
   type Records,
-} from '../../lib/personal-record';
+} from '../../lib/personal-records';
 import { getPublished, sides } from '../../lib/pages';
 import { readTraining } from '../../lib/training-db';
 
@@ -29,11 +29,11 @@ const password = process.env.WEBSITE_READER_PASSWORD;
 const records = await latestRecords({
   database: password ? () => readTraining(password) : null,
   published: async () => {
-    const response = await fetch(new URL(site.personalRecord, Astro.site), { signal: AbortSignal.timeout(10_000) });
+    const response = await fetch(new URL(site.personalRecords, Astro.site), { signal: AbortSignal.timeout(10_000) });
     return response.ok ? response.text() : '';
   },
   saved: saved as Records,
-  log: (line) => console.log(`[personal record] ${line}`),
+  log: (line) => console.log(`[personal records] ${line}`),
 });
 
 // The page arrives drawn: one lift chosen with its best, and the newest month. The script takes over from there.
@@ -45,16 +45,16 @@ const newest = months.length - 1;
 ---
 
 <ShellLayout
-  title={`Personal Record | ${site.name}`}
+  title={`Personal Records | ${site.name}`}
   description="My best lifts and every workout, month by month."
   side="fit"
-  crumbs={[{ label, href: `/${dir}/` }, { label: 'Personal Record' }]}
+  crumbs={[{ label, href: `/${dir}/` }, { label: 'Personal Records' }]}
   pages={pages}
-  current={site.personalRecord}
+  current={site.personalRecords}
 >
   <div class="record">
     <div class="record-in">
-      <DocHead title="Personal Record" />
+      <DocHead title="Personal Records" />
 
       <section class="lifts" aria-label="Lifts">
         <ul class="wheel" role="listbox" tabindex="0" aria-label="Exercise" aria-activedescendant={`lift-${chosen}`}>
@@ -133,9 +133,9 @@ const newest = months.length - 1;
 </ShellLayout>
 
 <script>
-  import type { Records } from '../../lib/personal-record';
-  import { startPersonalRecord } from '../../lib/personal-record-view';
+  import type { Records } from '../../lib/personal-records';
+  import { startPersonalRecords } from '../../lib/personal-records-view';
 
   const records: Records = JSON.parse(document.getElementById('records')!.textContent!);
-  startPersonalRecord(document.querySelector<HTMLElement>('.record')!, records);
+  startPersonalRecords(document.querySelector<HTMLElement>('.record')!, records);
 </script>
