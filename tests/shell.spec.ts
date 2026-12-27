@@ -468,7 +468,7 @@ test('list rows light exactly like the Home row of their section, and chapter ro
   await page.goto('/fitness/');
   const soon = page.locator('.entry.soon').first();
   await soon.hover();
-  expect(await soon.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
+  expect(await soon.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
 
   await page.goto('/tech/knowledge-base/system-design/');
   const chapterRow = await page.locator('.items a.entry').first().evaluate(look);
@@ -489,7 +489,7 @@ test('on a touch screen no list row lights or moves while scrolling, and a press
       const changed = await rows.evaluateAll((all) =>
         all.filter((el) => {
           const light = getComputedStyle(el, '::before');
-          const lit = light.content !== 'none' && light.opacity !== '0';
+          const lit = light.display !== 'none' && light.opacity !== '0';
           return lit || [el, ...el.children].some((e) => getComputedStyle(e).transform !== 'none' || getComputedStyle(e).animationName !== 'none');
         }).length,
       );
