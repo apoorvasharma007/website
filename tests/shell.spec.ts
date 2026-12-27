@@ -416,6 +416,20 @@ test('a row glows when hovered with a mouse', async ({ page }) => {
   await expect.poll(glow).toBe('1');
 });
 
+test("Blog is the yellow of the Résumé button, on its dot and its Home row, in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const theme of ['dark', 'light']) {
+    await page.goto('/');
+    const button = await page.locator('.btn.resume').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(button).toBe('rgb(255, 230, 0)');
+    const side = (name: string) => page.locator('.row[data-side="blog"]').evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), name);
+    expect([await side('--side'), await side('--side-2')], theme).toEqual(['#ffe600', '#ffe600']);
+    await page.goto('/blog/');
+    expect(await page.locator('.dot.blog').evaluate((el) => getComputedStyle(el).backgroundColor), theme).toBe(button);
+    await page.getByRole('button', { name: 'Switch theme' }).click();
+  }
+});
+
 test('a row has a pressed glow for touch and no row is lit by scrolling', async ({ page }) => {
   await page.goto('/');
   const pressed = await page.evaluate(() =>

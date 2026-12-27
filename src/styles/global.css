@@ -58,8 +58,14 @@ ul {
 }
 
 [data-side='blog'] {
-  --side: var(--tech);
-  --side-2: var(--fit);
+  --side: var(--resume);
+  --side-2: var(--resume);
+}
+
+/* The dark theme uses a little less of this yellow, or the white words on it can't be read. */
+:root:not([data-theme='light']) [data-side='blog'] {
+  --glow-from: 40%;
+  --glow-mid: 18%;
 }
 
 .display {
@@ -90,8 +96,8 @@ ul {
   transition: opacity var(--dur-slow);
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--side) 50%, transparent),
-    color-mix(in srgb, var(--side-2) 22%, transparent) 62%,
+    color-mix(in srgb, var(--side) var(--glow-from, 50%), transparent),
+    color-mix(in srgb, var(--side-2) var(--glow-mid, 22%), transparent) 62%,
     transparent 100%
   );
 }

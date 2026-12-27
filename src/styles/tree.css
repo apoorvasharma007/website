@@ -56,9 +56,10 @@
   background: var(--fit);
 }
 
-/* Both halves show, one per side, because Blog is about both. */
+/* The thin ring keeps the yellow visible on white. */
 .dot.blog {
-  background: linear-gradient(90deg, var(--tech) 50%, var(--fit) 50%);
+  background: var(--resume);
+  box-shadow: 0 0 0 1px var(--line-2);
 }
 
 .sgrp.section,

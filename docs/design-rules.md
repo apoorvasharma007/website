@@ -27,8 +27,8 @@ Fixed:
 - Fonts: Inter for everything (weights 400, 450, 500, 600). Kalam only for the two hero stickers ("i like",
   "i love"). Code uses the `--mono` system stack. No other fonts.
 - Two sides, two colours: Tech is `--tech` blue with `--t2` cyan, Fitness is `--fit` pink with `--f2`
-  purple. A page or element gets its side colour through `data-side`, never a hard-coded colour. Blog mixes
-  both. No third side colour.
+  purple. A page or element gets its side colour through `data-side`, never a hard-coded colour. Blog is
+  the Résumé button's yellow, `--resume`, for its dot and its row on Home (Apoorva, 2026-12-27).
 - Links: one hover everywhere, a soft grey plate behind the link (`--plate`, `--plate-hot` on press). Never
   an underline, never greyed text.
 - Motion: page changes cross-fade through view transitions; the top bar, sidebar, footer and theme toggle
@@ -79,7 +79,8 @@ Fixed:
 - Tech lists its pages by `order`. Fitness lists its published articles, then Personal Records, then the titles
   still to be written, greyed, with the "Soon" tag and no link.
 - Blog lists every post, newest first, with its date. With no posts it says "No posts yet." and nothing more.
-- The sidebar has the same three sections with the same pages under them. Blog's dot is half Tech, half Fitness.
+- The sidebar has the same three sections with the same pages under them. Blog's dot is yellow, with
+  a thin ring so it shows on white.
 - No Knowledge Base, Projects, Demos, Tutorials or Programs level, and no Blog under a side.
 
 Guarded by: the section tests in `tests/shell.spec.ts`.
