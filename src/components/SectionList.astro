@@ -17,6 +17,8 @@ interface Props {
 }
 
 const { title, side, url, pages, items } = Astro.props;
+const ready = items.filter((item) => item.href);
+const soon = items.filter((item) => !item.href);
 const intro = sideRows.find((row) => row.side === side)!.overview;
 ---
 
@@ -33,7 +35,10 @@ const intro = sideRows.find((row) => row.side === side)!.overview;
     {
       items.length > 0 ? (
         <ItemList>
-          {items.map((item) => <ItemRow {...item} lit />)}
+          <div class="even">
+            {ready.map((item) => <ItemRow {...item} lit />)}
+          </div>
+          {soon.map((item) => <ItemRow {...item} />)}
         </ItemList>
       ) : (
         <p class="empty">No posts yet.</p>
@@ -43,6 +48,13 @@ const intro = sideRows.find((row) => row.side === side)!.overview;
 </ShellLayout>
 
 <style>
+  /* Rows that open a page are one height, even when only some descriptions wrap. */
+  .even {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+  }
+
   .empty {
     margin-top: 1.5rem;
     padding-top: 1.25rem;

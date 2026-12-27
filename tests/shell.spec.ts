@@ -464,6 +464,19 @@ test('the three Home rows are one height, with each description on one line of o
   }
 });
 
+test('rows that open a page are one height on each section page', async ({ page }) => {
+  for (const width of [320, 375, 393, 430, 768, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/tech/', '/fitness/', '/blog/']) {
+      await page.goto(path);
+      for (const selector of ['.items a.entry', '.items .soon']) {
+        const heights = await page.locator(selector).evaluateAll((all) => all.map((el) => el.getBoundingClientRect().height));
+        if (heights.length) expect(Math.max(...heights) - Math.min(...heights), `${selector} on ${path} at ${width}`).toBeLessThan(0.5);
+      }
+    }
+  }
+});
+
 test('list rows light exactly like the Home row of their section, and chapter rows keep the grey plate', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const look = (el: Element) => {

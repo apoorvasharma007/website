@@ -84,6 +84,7 @@ The three sections. Each opens straight onto its pages, with no level in between
 Fixed:
 - The title, the section's `overview` line (`sideRows` in `src/data/home.ts`, beside its short line for Home),
   then one row per page. A row is the title in the Overview's heavy, tight Inter at tile size (`--fs-item`), the page's one-line description under it, lit exactly like a row on Home.
+  Rows that open a page are all one height on a page. The "Soon" titles have no description, so they stay slim.
 - Tech lists its pages by `order`. Fitness lists its published articles, then Personal Records, then the titles
   still to be written, greyed, with the "Soon" tag and no link. They never light.
 - Blog lists every post, newest first, with its date. With no posts it says "No posts yet." and nothing more.
