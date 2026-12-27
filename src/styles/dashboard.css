@@ -156,6 +156,15 @@
   color: var(--dim);
 }
 
+.dash .best .label {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.dash .best .first {
+  white-space: nowrap;
+}
+
 /* Workouts: one strip of time over a ruler, sharp in the middle. */
 .dash .months {
   margin-top: 2.25rem;
@@ -357,5 +366,9 @@
 
   .dash .num.long {
     font-size: 2rem;
+  }
+
+  .dash .best .first {
+    white-space: normal;
   }
 }

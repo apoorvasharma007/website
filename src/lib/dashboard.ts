@@ -1,3 +1,5 @@
+import { formatDate } from './dates';
+
 /** What traininglogs hands out for the Fitness dashboard, and nothing more: see `/public/dashboard` there. */
 export interface Lift {
   name: string;
@@ -98,3 +100,77 @@ export function monthsOf(workouts: Workout[]): Month[] {
   }
   return months;
 }
+
+/** The lift in the middle when the page opens. The third, so there are names above and below it. */
+export const opensOn = (lifts: Lift[]) => Math.min(2, lifts.length - 1);
+
+/** Sizes the page and its styles share, in px. */
+export const liftStep = 44;
+export const monthStep = 168;
+
+const amount = ({ added, unit }: Lift, value: number) => `${added ? '+' : ''}${value} ${unit}`;
+
+/** What stands beside the wheel for one lift. `digits` is the whole part, padded to three places. */
+export function recordOf(lift: Lift) {
+  const day = formatDate(new Date(`${lift.date}T00:00:00Z`));
+  return {
+    digits: [...String(Math.floor(lift.best)).padStart(3, ' ')],
+    part: String(Number((lift.best % 1).toFixed(2))).slice(1),
+    how: lift.reps ? `${lift.reps} ${lift.reps === 1 ? 'rep' : 'reps'}, ${day}` : `Bodyweight, ${day}`,
+    first: lift.first ? `First logged: ${amount(lift, lift.first)}` : '\u00a0',
+    said: `${lift.name} personal record: ${amount(lift, lift.best)}`,
+  };
+}
+
+const turn = (21 * Math.PI) / 180;
+const radius = liftStep / turn;
+
+/** Where a name sits on the drum, `off` steps from the middle. */
+export function onDrum(off: number) {
+  if (Math.abs(off) > 4.2) return { transform: 'none', opacity: '0' };
+  const angle = off * turn;
+  const depth = Math.cos(angle);
+  const y = radius * Math.sin(angle) - off * liftStep;
+  const fade = off * off < 0.02 ? 1 : Math.max(0.16, 1 - Math.abs(off) * 0.62) * Math.min(1, depth * 2);
+  return {
+    transform: `perspective(520px) translate3d(0, ${y.toFixed(2)}px, ${(radius * (depth - 1)).toFixed(2)}px) rotateX(${(-angle).toFixed(4)}rad)`,
+    opacity: Math.max(0, fade).toFixed(3),
+  };
+}
+
+/** The drum's toothed edge when it stands at `at`. */
+export function teethAt(at: number) {
+  let edge = '';
+  for (let tooth = Math.ceil((at - 3.9) * 4); tooth <= Math.floor((at + 3.9) * 4); tooth++) {
+    const angle = (tooth / 4 - at) * turn;
+    const y = 106 + radius * Math.sin(angle);
+    if (y < 6 || y > 206) continue;
+    edge += `M22 ${y.toFixed(1)}h${(-(tooth % 4 ? 6 : 12) * Math.cos(angle)).toFixed(1)}`;
+  }
+  return edge;
+}
+
+/** How a month's name looks `off` steps from the middle of the strip. */
+export function onStrip(off: number) {
+  const far = Math.min(1, Math.abs(off));
+  return {
+    transform: `translate3d(${(-off * 14).toFixed(1)}px, 0, 0) scale(${(1 - 0.3 * far).toFixed(3)})`,
+    opacity: (1 - 0.68 * far).toFixed(3),
+  };
+}
+
+/** One mark per day, taller on the days with a workout. */
+export function rulerOf(month: Month) {
+  const trained = new Set(month.workouts.map((workout) => workout.day));
+  let rest = '';
+  let done = '';
+  for (let day = 1; day <= month.days; day++) {
+    const x = (((day - 0.5) * monthStep) / month.days).toFixed(1);
+    if (trained.has(day)) done += `M${x} 18V2`;
+    else rest += `M${x} 18v-5`;
+  }
+  return { rest, done };
+}
+
+export const countOf = ({ workouts: { length } }: Month) =>
+  length ? `${length} ${length === 1 ? 'workout' : 'workouts'}` : 'Nothing logged';
