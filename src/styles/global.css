@@ -47,6 +47,13 @@ ul {
   border-radius: var(--r-sm);
 }
 
+/* How strong a lit row is at its edge, where its text starts, and past its middle. */
+:root {
+  --lit-edge: 50%;
+  --lit-text: 48%;
+  --lit-mid: 22%;
+}
+
 [data-side='tech'] {
   --side: var(--tech);
   --side-2: var(--t2);
@@ -57,9 +64,13 @@ ul {
   --side-2: var(--f2);
 }
 
+/* White text can't be read on this yellow, so it is full at the edge and light behind the words. */
 [data-side='blog'] {
-  --side: var(--tech);
-  --side-2: var(--fit);
+  --side: var(--resume);
+  --side-2: var(--resume);
+  --lit-edge: 100%;
+  --lit-text: 26%;
+  --lit-mid: 9%;
 }
 
 .display {
@@ -75,41 +86,146 @@ ul {
   color: var(--body);
 }
 
-.row {
+/* A row that opens a page: the three on Home and every list. It lights up in its side's colour and lifts.
+   Only the light and the words move, so the row itself never shifts and its edges can't flicker. */
+.row,
+.entry {
   position: relative;
   isolation: isolate;
 }
 
-.row::before {
+.row::before,
+a.entry::before {
   content: '';
   position: absolute;
   inset: 0 calc(-1 * var(--bleed));
   z-index: -1;
   pointer-events: none;
+  border-radius: var(--r-md);
   opacity: 0;
-  transition: opacity var(--dur-slow);
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--side) 50%, transparent),
-    color-mix(in srgb, var(--side-2) 22%, transparent) 62%,
+    color-mix(in srgb, var(--side) var(--lit-edge), transparent),
+    color-mix(in srgb, var(--side) var(--lit-text), transparent) var(--bleed),
+    color-mix(in srgb, var(--side-2) var(--lit-mid), transparent) 62%,
     transparent 100%
   );
+  box-shadow: 0 1rem 1.5rem -1.25rem var(--side);
+  transition:
+    opacity var(--dur-slow),
+    transform var(--dur) var(--ease);
 }
 
-.row:focus-visible::before {
+.row > *,
+a.entry > * {
+  transition:
+    transform var(--dur) var(--ease),
+    color var(--dur);
+}
+
+.row:focus-visible::before,
+a.entry:focus-visible::before {
   opacity: 1;
 }
 
-/* A press lights the row at once, so nothing visibly fills in. */
-.row:active::before {
-  opacity: 1;
-  transition: none;
+a.entry:focus-visible > .desc {
+  color: var(--body);
 }
 
 @media (hover: hover) {
-  .row:hover::before {
+  .row:hover::before,
+  a.entry:hover::before {
     opacity: 1;
   }
+
+  a.entry:hover > .desc {
+    color: var(--body);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.row, a.entry):focus-visible::before,
+  :where(.row, a.entry):focus-visible > * {
+    transform: translateY(var(--lift));
+  }
+
+  @media (hover: hover) {
+    :where(.row, a.entry):hover::before,
+    :where(.row, a.entry):hover > * {
+      transform: translateY(var(--lift));
+    }
+  }
+
+  /* A finger can't hover, so each row lifts as it scrolls past the reading spot, a third of the way down.
+     The browser ties this to the scroll itself, with no script. Without support, rows only light on a press. */
+  @media (hover: none) {
+    @supports (animation-timeline: view()) {
+      .row,
+      .entry {
+        view-timeline: --row block;
+      }
+
+      .row > *,
+      .entry > * {
+        animation: row-lift 1ms linear both;
+        animation-timeline: --row;
+      }
+
+      .row::before,
+      a.entry::before {
+        animation: row-light 1ms linear both;
+        animation-timeline: --row;
+      }
+    }
+  }
+}
+
+@keyframes row-lift {
+  0%,
+  46%,
+  78%,
+  100% {
+    transform: none;
+  }
+  59%,
+  65% {
+    transform: translateY(var(--lift));
+  }
+}
+
+@keyframes row-light {
+  0%,
+  46%,
+  78%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  59%,
+  65% {
+    opacity: 0.7;
+    transform: translateY(var(--lift));
+  }
+}
+
+/* A press lights the row at once and sets it back down, so nothing visibly fills in. */
+.row:active::before,
+a.entry:active::before {
+  opacity: 1;
+  transform: none;
+  animation: none;
+  transition: none;
+}
+
+.row:active > *,
+a.entry:active > * {
+  transform: none;
+  animation: none;
+  transition: none;
+}
+
+a.entry:active > .desc {
+  color: var(--body);
 }
 
 .skip {
@@ -205,10 +321,27 @@ ul {
   navigation: auto;
 }
 
+::view-transition {
+  background: var(--bg);
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--dur-page);
   animation-timing-function: var(--ease);
+}
+
+/* The new page settles into place with the same small lift. */
+::view-transition-new(root) {
+  animation-name: page-in;
+  animation-duration: var(--dur);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
