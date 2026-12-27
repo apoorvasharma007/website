@@ -127,8 +127,18 @@ Guarded by: `tests/personal-records.spec.ts`.
 
 Fixed: one plain number per item, in `--muted`. No circled numbers (Apoorva, 2026-12-27).
 
+## Contact (`src/pages/contact.astro`)
+
+Fixed (Apoorva, 2026-12-27):
+- The title, the line "Hiring, collaborating, or training together? Say hello.", then two rows: the Gmail logo with
+  the address, which has a small copy button, and the Instagram logo with the username, which opens Instagram.
+- YouTube and GitHub are not here, because they are not ways to reach Apoorva. They stay on Home.
+- Both logos are inline in `src/data/icons.ts`, in the text colour. Each row stays on one line at any width.
+
+Guarded by: the contact test in `tests/smoke.spec.ts`.
+
 ## Not yet written
 
-Knowledge Base book, Chapter, Project, Blog post, Tutorial/Demo/Program, About and
-Contact, 404, Shell (sidebar, top bar, footer). Until a section exists, treat that page as fully fixed.
+Knowledge Base book, Chapter, Project, Blog post, Tutorial/Demo/Program, About,
+404, Shell (sidebar, top bar, footer). Until a section exists, treat that page as fully fixed.
 `website-code` writes a section the first time it changes that page.

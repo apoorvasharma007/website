@@ -243,21 +243,21 @@ ul {
 
 
 /* One hover for every link: a soft grey plate behind it, never an underline and never greyed text. */
-:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, h2 a, .brand, .side-head) {
+:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, .way a, h2 a, .brand, .side-head) {
   border-radius: var(--r-sm);
   transition:
     background-color var(--dur),
     box-shadow var(--dur);
 }
 
-:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, h2 a, .brand, .side-head):active {
+:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, .way a, h2 a, .brand, .side-head):active {
   background: var(--plate-hot);
   box-shadow: 0 0 0 0.3em var(--plate-hot);
   transition: none;
 }
 
 @media (hover: hover) {
-  :where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, h2 a, .brand, .side-head):hover {
+  :where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, .way a, h2 a, .brand, .side-head):hover {
     background: var(--plate);
     box-shadow: 0 0 0 0.3em var(--plate);
   }

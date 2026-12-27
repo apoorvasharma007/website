@@ -233,13 +233,27 @@ test('about says who I am, where to find me, and links the résumé', async ({ p
   await expect(page.getByRole('link', { name: 'Résumé' })).toHaveAttribute('href', '/resume.pdf');
 });
 
-test('contact shows the email with a working copy button and no overflow on a phone', async ({ page, context, browserName }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+test('contact has the email with a working copy button and Instagram, each with its logo on one line', async ({ page, context, browserName }) => {
   await page.goto('/contact/');
-  await expect(page.getByRole('link', { name: 'apoorva.c.sharma@gmail.com' })).toHaveAttribute('href', 'mailto:apoorva.c.sharma@gmail.com');
+  await expect(page.locator('.intro')).toHaveText('Hiring, collaborating, or training together? Say hello.');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link')).toHaveText(['apoorva.c.sharma@gmail.com', 'Instagram @apoorvasharma.7']);
+  await expect(main.getByRole('link').nth(0)).toHaveAttribute('href', 'mailto:apoorva.c.sharma@gmail.com');
+  await expect(main.getByRole('link').nth(1)).toHaveAttribute('href', 'https://www.instagram.com/apoorvasharma.7');
+  for (const width of [320, 360, 375, 393, 430, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => document.fonts.ready);
+    const rows = await page.locator('.way').evaluateAll((all) =>
+      all.map((el) => ({ height: el.getBoundingClientRect().height, over: el.scrollWidth - el.clientWidth, logo: el.querySelector('a svg path')!.getBoundingClientRect().width })),
+    );
+    for (const row of rows) {
+      expect(row.height, `at ${width}`).toBeLessThan(68);
+      expect(row.over, `at ${width}`).toBeLessThanOrEqual(0);
+      expect(row.logo).toBeGreaterThan(18);
+    }
+  }
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: 'Copy' }).click();
+  await page.getByRole('button', { name: 'Copy email' }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
   if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('apoorva.c.sharma@gmail.com');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
