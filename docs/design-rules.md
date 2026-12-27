@@ -27,19 +27,12 @@ Fixed:
 - Fonts: Inter for everything (weights 400, 450, 500, 600). Kalam only for the two hero stickers ("i like",
   "i love"). Code uses the `--mono` system stack. No other fonts.
 - Two sides, two colours: Tech is `--tech` blue with `--t2` cyan, Fitness is `--fit` pink with `--f2`
-  purple. A page or element gets its side colour through `data-side`, never a hard-coded colour. Blog is
-  the Résumé button's yellow, `--resume`, for its dot and its lit rows (Apoorva, 2026-12-27).
-- Rows that open a page (Home's three and every list) share one lit look in `src/styles/global.css`: a gradient in
-  the side's colour, and a 3px lift (`--lift`) of the light and the words. The row itself never moves. A mouse or
-  the keyboard lights the row it's on. On a touch screen each row lifts and lights softly as it scrolls past the
-  reading spot, a third of the way down, and a press lights it fully and sets it back down. It's CSS only, tied to
-  the scroll by the browser, moving nothing but transform and opacity: no script, no listener, no library.
-  An earlier version switched one row on at a time and was dropped (2026-10-15), so keep this one gradual.
-- Links in text and in the page chrome: one hover everywhere, a soft grey plate behind the link (`--plate`, `--plate-hot` on press). Never
+  purple. A page or element gets its side colour through `data-side`, never a hard-coded colour. Blog mixes
+  both. No third side colour.
+- Links: one hover everywhere, a soft grey plate behind the link (`--plate`, `--plate-hot` on press). Never
   an underline, never greyed text.
 - Motion: page changes cross-fade through view transitions; the top bar, sidebar, footer and theme toggle
-  stay put, and the new page settles up by half a rem. With reduced motion on, every animation, transition and
-  lift stops; rows still light.
+  stay put. With reduced motion on, every animation and transition stops.
 - Layout: no sideways scroll at any width from 360 px up. Every page has the shared footer.
 - Touch: no iOS grey tap box or long-press preview. Pressed states are drawn by the site.
 - Banned: uppercase mono labels, the "·" separator (use space, a new line or separate pills), muted yellow,
@@ -82,12 +75,11 @@ The three sections. Each opens straight onto its pages, with no level in between
 
 Fixed:
 - The title, one line about the section, then one row per page. A row is the title in the Overview's heavy,
-  tight Inter at tile size (`--fs-item`), the page's one-line description under it, lit in the section's colour.
+  tight Inter at tile size (`--fs-item`), the page's one-line description under it, and the grey plate on hover.
 - Tech lists its pages by `order`. Fitness lists its published articles, then Personal Records, then the titles
-  still to be written, greyed, with the "Soon" tag and no link. They never light.
+  still to be written, greyed, with the "Soon" tag and no link.
 - Blog lists every post, newest first, with its date. With no posts it says "No posts yet." and nothing more.
-- The sidebar has the same three sections with the same pages under them. Blog's dot is yellow, with
-  a thin ring so it shows on white.
+- The sidebar has the same three sections with the same pages under them. Blog's dot is half Tech, half Fitness.
 - No Knowledge Base, Projects, Demos, Tutorials or Programs level, and no Blog under a side.
 
 Guarded by: the section tests in `tests/shell.spec.ts`.

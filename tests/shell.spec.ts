@@ -416,76 +416,7 @@ test('a row glows when hovered with a mouse', async ({ page }) => {
   await expect.poll(glow).toBe('1');
 });
 
-test('list rows light in the colour of their section and lift, and Soon rows never light', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  for (const [path, colour] of [['/tech/', '59, 130, 255'], ['/fitness/', '240, 40, 156'], ['/blog/', '255, 230, 0']] as const) {
-    await page.goto(path);
-    const row = page.locator('.items a.entry').first();
-    const look = () => row.evaluate((el) => {
-      const light = getComputedStyle(el, '::before');
-      const lifted = (css: CSSStyleDeclaration) => (css.transform === 'none' ? 0 : new DOMMatrix(css.transform).m42);
-      return { light: light.opacity, up: lifted(light), words: lifted(getComputedStyle(el.querySelector('strong')!)) };
-    });
-    expect(await look(), path).toEqual({ light: '0', up: 0, words: 0 });
-    const before = await row.boundingBox();
-    await row.hover();
-    await expect.poll(look, path).toEqual({ light: '1', up: -3, words: -3 });
-    expect(await row.boundingBox(), path).toEqual(before);
-    expect(await row.evaluate((el) => getComputedStyle(el, '::before').boxShadow), path).toContain(colour);
-  }
-  await page.goto('/fitness/');
-  expect(await page.locator('.entry.soon').first().evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
-});
-
-test('with reduced motion a row still lights but does not lift', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/tech/');
-  const row = page.locator('.items a.entry').first();
-  await row.hover();
-  const look = await row.evaluate((el) => {
-    const css = getComputedStyle(el, '::before');
-    return { opacity: css.opacity, transform: css.transform };
-  });
-  expect(look).toEqual({ opacity: '1', transform: 'none' });
-});
-
-test('on a touch screen a row lifts as it scrolls past the reading spot, then settles', async ({ browser }) => {
-  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 750 } });
-  const page = await context.newPage();
-  await page.goto('/');
-  expect(await page.evaluate(() => [matchMedia('(hover: none)').matches, CSS.supports('animation-timeline: view()')])).toEqual([true, true]);
-  const row = page.locator('.rows .row').nth(1);
-  // Puts the middle of the row this far down the screen, as a share of its height.
-  const at = async (share: number) => {
-    await row.evaluate((el, s) => {
-      const box = el.getBoundingClientRect();
-      scrollTo({ top: scrollY + box.top + box.height / 2 - innerHeight * s, behavior: 'instant' });
-    }, share);
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    return row.evaluate((el) => {
-      const light = getComputedStyle(el, '::before');
-      const words = getComputedStyle(el.firstElementChild!).transform;
-      return { light: Number(light.opacity), up: words === 'none' ? 0 : new DOMMatrix(words).m42 };
-    });
-  };
-  expect(await at(0.8)).toEqual({ light: 0, up: 0 });
-  const spot = await at(1 / 3);
-  expect(spot.light).toBeCloseTo(0.7, 1);
-  expect(spot.up).toBeCloseTo(-3, 1);
-  expect(await at(0.02)).toEqual({ light: 0, up: 0 });
-  await context.close();
-});
-
-test('the Blog dot is the yellow of the Résumé button in both themes', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/blog/');
-  const dot = () => page.locator('.dot.blog').evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await dot()).toBe('rgb(255, 230, 0)');
-  await page.getByRole('button', { name: 'Switch theme' }).click();
-  expect(await dot()).toBe('rgb(255, 230, 0)');
-});
-
-test('a row has a pressed glow for touch and a mouse user sees no row lit by scrolling', async ({ page }) => {
+test('a row has a pressed glow for touch and no row is lit by scrolling', async ({ page }) => {
   await page.goto('/');
   const pressed = await page.evaluate(() =>
     [...document.styleSheets].some((sheet) => {
@@ -532,7 +463,7 @@ test('every description on the site is one size, and no text is smaller than 14p
   }
 });
 
-test('rows and Say Hello never fade in on scroll, so nothing can flash while scrolling', async ({ page }) => {
+test('nothing fades in on scroll, so nothing can flash while scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.evaluate(() => scrollTo(0, 1e6));
