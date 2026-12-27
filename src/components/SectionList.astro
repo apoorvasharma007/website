@@ -1,0 +1,53 @@
+---
+import { site } from '../data/site';
+import Doc from './Doc.astro';
+import DocHead from './DocHead.astro';
+import ItemList from './ItemList.astro';
+import ItemRow from './ItemRow.astro';
+import ShellLayout from '../layouts/ShellLayout.astro';
+import type { ListItem, Page } from '../lib/pages';
+
+interface Props {
+  title: string;
+  intro: string;
+  side: Page['data']['side'] | 'blog';
+  url: string;
+  pages: Page[];
+  items: ListItem[];
+}
+
+const { title, intro, side, url, pages, items } = Astro.props;
+---
+
+<ShellLayout
+  title={`${title} | ${site.name}`}
+  description={intro}
+  side={side}
+  crumbs={[{ label: title }]}
+  pages={pages}
+  current={url}
+>
+  <Doc>
+    <DocHead title={title} intro={intro} />
+    {
+      items.length > 0 ? (
+        <ItemList>
+          {items.map((item) => <ItemRow {...item} />)}
+        </ItemList>
+      ) : (
+        <p class="empty">No posts yet.</p>
+      )
+    }
+  </Doc>
+</ShellLayout>
+
+<style>
+  .empty {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-desc);
+    line-height: var(--lh-desc);
+    color: var(--muted);
+  }
+</style>

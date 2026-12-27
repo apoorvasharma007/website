@@ -56,10 +56,20 @@
   background: var(--fit);
 }
 
-.sgrp.top > .nl {
+/* Both halves show, one per side, because Blog is about both. */
+.dot.blog {
+  background: linear-gradient(90deg, var(--tech) 50%, var(--fit) 50%);
+}
+
+.sgrp.section,
+.nl.section {
+  margin-top: 0.5rem;
+}
+
+.nl.section,
+.sgrp.section > .sgrow > .nl {
   color: var(--fg);
   font-weight: 500;
-  margin-top: 0.5rem;
 }
 
 .chev {
@@ -68,7 +78,6 @@
   color: var(--dim);
 }
 
-.sgrp.open > .nl .chev,
 .sgrp.open > .sgrow .tg .chev {
   transform: rotate(90deg);
 }

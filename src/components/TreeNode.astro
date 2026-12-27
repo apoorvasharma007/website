@@ -5,7 +5,8 @@ import { holds, type TreeItem } from '../lib/pages';
 interface Props {
   node: TreeItem;
   current: string;
-  dot?: 'tech' | 'fit';
+  /** Only on the sections themselves. */
+  dot?: 'tech' | 'fit' | 'blog';
 }
 
 const { node, current, dot } = Astro.props;
@@ -15,33 +16,24 @@ const here =
 ---
 
 {
-  node.external ? (
-    <a class="nl" href={node.href} target="_blank" rel="noopener">
-      {node.label}
-      <span class="chev" aria-hidden="true">↗</span>
-    </a>
+  node.soon ? (
+    <span class="nl soon">{node.label}</span>
   ) : node.children.length === 0 ? (
-    node.soon ? (
-      <span class="nl soon">{node.label}</span>
-    ) : (
-      <a class="nl" href={node.href} aria-current={here}>{node.label}</a>
-    )
+    <a class:list={['nl', { section: dot }]} href={node.href} aria-current={here}>
+      {dot && <span class={`dot ${dot}`} />}
+      {node.label}
+    </a>
   ) : (
-    <div class:list={['sgrp', { open, top: dot }]}>
-      {node.href ? (
-        <div class="sgrow">
-          <a class="nl" href={node.href} aria-current={here}>{node.label}</a>
-          <button class="tg" type="button" aria-label={`Expand ${node.label}`} aria-expanded={open}>
-            <Icon name="chev" class="chev" />
-          </button>
-        </div>
-      ) : (
-        <button class="nl" type="button" aria-expanded={open}>
+    <div class:list={['sgrp', { open, section: dot }]}>
+      <div class="sgrow">
+        <a class="nl" href={node.href} aria-current={here}>
           {dot && <span class={`dot ${dot}`} />}
           {node.label}
+        </a>
+        <button class="tg" type="button" aria-label={`Expand ${node.label}`} aria-expanded={open}>
           <Icon name="chev" class="chev" />
         </button>
-      )}
+      </div>
       <div class="grp-b">
         <div>
           {node.children.map((child) => <Astro.self node={child} current={current} />)}

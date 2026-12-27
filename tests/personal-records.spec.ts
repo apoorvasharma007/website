@@ -106,10 +106,10 @@ test('the built page carries the numbers, and nothing built names the database',
   }
 });
 
-test('Fitness leads to Personal Records on this site, from the overview and the sidebar', async ({ page }) => {
+test('Fitness leads to Personal Records on this site, from its list and the sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/fitness/');
-  await page.locator('.rows .row', { hasText: 'Personal Records' }).click();
+  await page.locator('.items .entry', { hasText: 'Personal Records' }).click();
   await expect(page).toHaveURL(url);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personal Records');
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Fitness/Personal Records');

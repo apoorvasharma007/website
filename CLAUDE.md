@@ -47,6 +47,8 @@ by Cloudflare Workers. Content is Markdown, tests are Playwright.
   page uses. They are test data, never content.
 - Fitness chapters without a page yet are plain titles in the `soon` list in `src/lib/pages.ts`. Remove the
   title when you add its page.
+- Tech and Fitness list every published page of their side by `order`, whatever its `type`. Blog posts go in
+  `src/content/pages/blog/`, so their address is `/blog/<name>/`.
 - Voice: human, plain, simple, fun. No textbook tone. Never invent a fact, number or quote. Every claim
   from outside traces to a link in `sources`. Why: the site replaces AI-written fluff.
 - Run the `unslop` skill on prose before opening a PR.

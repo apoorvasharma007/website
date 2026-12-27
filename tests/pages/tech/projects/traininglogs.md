@@ -2,7 +2,7 @@
 title: "traininglogs"
 side: "tech"
 type: "Project"
-order: 1
+order: 98
 description: "A Python pipeline that parses free-text training session logs into a structured NoSQL/JSON schema. Includes dataclass models, a CLI, and an agent layer for AI-assisted log intake."
 date: "2026-10-13"
 sourceUrl: "https://github.com/apoorvasharma007/traininglogs"

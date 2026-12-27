@@ -8,7 +8,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 PERSONAL_RECORDS = "/fitness/personal-records/"
 STORY = "/tech/knowledge-base/traininglogs/"
-CHAPTERS = "/fitness/knowledge-base/"
 
 MOVED = {
     "/tech/traininglogs/": STORY,
@@ -23,9 +22,9 @@ DROPPED_TO = [
     ("/blog/", "/blog/"),
     ("/tags/", "/blog/"),
     ("/categories/", "/blog/"),
-    ("/tech/knowledge-base/", "/tech/knowledge-base/"),
+    ("/tech/knowledge-base/", "/tech/"),
     ("/nutrition/", "/fitness/"),
-    ("/training/", CHAPTERS),
+    ("/training/", "/fitness/"),
     ("/programs/", "/fitness/"),
 ]
 
@@ -33,14 +32,20 @@ DROPPED_TO = [
 EXTRA = {
     "/movement/": "/fitness/",
     "/movement/dashboard/": PERSONAL_RECORDS,
+    # List pages dropped when Tech, Fitness and Blog started listing their pages themselves.
+    "/tech/blog/": "/blog/",
+    "/fitness/blog/": "/blog/",
+    "/tech/knowledge-base/": "/tech/",
+    "/tech/projects/": "/tech/",
+    "/fitness/knowledge-base/": "/fitness/",
     # Live on the Astro site until Apoorva's own writing replaced them in Release 1.
     "/tech/blog/building-traininglogs/": STORY,
     "/tech/projects/traininglogs/": STORY,
-    "/fitness/knowledge-base/training/": CHAPTERS,
-    "/fitness/knowledge-base/training/foundations/": CHAPTERS,
-    "/fitness/knowledge-base/training/foundations/principles/": CHAPTERS,
-    "/fitness/knowledge-base/training/foundations/progression-models/": CHAPTERS,
-    "/fitness/knowledge-base/training/foundations/session-structure/": CHAPTERS,
+    "/fitness/knowledge-base/training/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/principles/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/progression-models/": "/fitness/",
+    "/fitness/knowledge-base/training/foundations/session-structure/": "/fitness/",
 }
 
 

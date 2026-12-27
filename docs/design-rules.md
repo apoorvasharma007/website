@@ -69,18 +69,20 @@ Typos in the Home text (`src/data/home.ts`) are fixed by `website-code`, never b
 Guarded by: the Home tests in `tests/smoke.spec.ts` (hero, phrases, fonts, scenes, carousel, autoplay, theme,
 reduced motion, SVG animations) and `tests/swipe.chromium.spec.ts`.
 
-## Group list (`src/pages/[side]/[group].astro`)
+## Tech, Fitness and Blog (`src/components/SectionList.astro`)
 
-What Knowledge Base, Projects and the other groups on a side open. Blog has its own list.
+The three sections. Each opens straight onto its pages, with no level in between (Apoorva, 2026-12-27).
 
 Fixed:
-- A group always opens its list, never its first page, however many pages it has.
-- The title, the group's one-line blurb, then one row per page with its title and description. The rows are
-  the ones the Knowledge Base book and Blog use.
-- Titles still to be written come last, greyed, with the "Soon" tag from the side overview, and are not links.
-- The sidebar and breadcrumb names of a group lead to the same list.
+- The title, one line about the section, then one row per page. A row is the title in the Overview's heavy,
+  tight Inter at tile size (`--fs-item`), the page's one-line description under it, and the grey plate on hover.
+- Tech lists its pages by `order`. Fitness lists its published articles, then Personal Records, then the titles
+  still to be written, greyed, with the "Soon" tag and no link.
+- Blog lists every post, newest first, with its date. With no posts it says "No posts yet." and nothing more.
+- The sidebar has the same three sections with the same pages under them. Blog's dot is half Tech, half Fitness.
+- No Knowledge Base, Projects, Demos, Tutorials or Programs level, and no Blog under a side.
 
-Guarded by: the group list tests in `tests/shell.spec.ts`.
+Guarded by: the section tests in `tests/shell.spec.ts`.
 
 ## Personal Records (`src/pages/fitness/personal-records.astro`)
 
@@ -116,6 +118,6 @@ Fixed: one plain number per item, in `--muted`. No circled numbers (Apoorva, 202
 
 ## Not yet written
 
-Side overview, Blog list, Knowledge Base book, Chapter, Project, Blog post, Tutorial/Demo/Program, About and
+Knowledge Base book, Chapter, Project, Blog post, Tutorial/Demo/Program, About and
 Contact, 404, Shell (sidebar, top bar, footer). Until a section exists, treat that page as fully fixed.
 `website-code` writes a section the first time it changes that page.

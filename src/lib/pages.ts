@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { site } from '../data/site';
+import { formatDate } from './dates';
 
 export type Page = CollectionEntry<'pages'>;
 type Side = Page['data']['side'];
@@ -8,7 +9,6 @@ export interface TreeItem {
   label: string;
   href?: string;
   section?: string;
-  external?: boolean;
   soon?: boolean;
   children: TreeItem[];
 }
@@ -26,45 +26,17 @@ export const sides = {
   },
 } as const;
 
-interface Group {
-  label: string;
-  blurb: string;
-  type?: Page['data']['type'];
-  /** Folder under the side. A group with one gets its own list page there. */
-  dir?: string;
-  /** A page of its own, here or on another site. */
-  href?: string;
-  soon?: string[];
-}
+/** The third section. Its pages live in src/content/pages/blog/, whichever side they are about. */
+export const blog = { label: 'Blog', url: '/blog/', intro: 'Unfiltered opinions and unconfirmed theories.' } as const;
 
-const groups: Record<Side, Group[]> = {
-  tech: [
-    { label: 'Knowledge Base', blurb: "Deep dives on what I've learned.", type: 'Knowledge Base', dir: 'knowledge-base' },
-    { label: 'Projects', blurb: 'Code that solves problems I face.', type: 'Project', dir: 'projects' },
-    { label: 'Demos', blurb: "Can't host it live? Here's a demo.", type: 'Demo', dir: 'demos' },
-    { label: 'Tutorials', blurb: 'Stuff you might find useful.', type: 'Tutorial', dir: 'tutorials' },
-    { label: 'Blog', blurb: 'Watching my ideas evolve.', type: 'Blog' },
-  ],
-  fit: [
-    {
-      label: 'Knowledge Base',
-      blurb: 'Training, nutrition, programming.',
-      type: 'Knowledge Base',
-      dir: 'knowledge-base',
-      // Chapters still to be written. Drop a title from here once its page exists.
-      soon: [
-        'Get Strong ASAP',
-        'Get Muscular ASAP',
-        'Touch My... Toe',
-        'I Kill You!',
-        'Death by Hanging',
-        'Calisthenics',
-      ],
-    },
-    { label: 'Programs', blurb: 'Plans I follow, with sources.', type: 'Program', dir: 'programs' },
-    { label: 'Personal Records', blurb: 'See my most recent lifts.', href: site.personalRecords },
-    { label: 'Blog', blurb: 'Watching my ideas evolve.', type: 'Blog' },
-  ],
+/** Pages on a side that are not Markdown files. They follow the last published article. */
+const extras: Partial<Record<Side, { title: string; description: string; href: string }[]>> = {
+  fit: [{ title: 'Personal Records', description: 'See my most recent lifts.', href: site.personalRecords }],
+};
+
+/** Articles still to be written, listed last. Drop a title from here once its page exists. */
+const soon: Partial<Record<Side, string[]>> = {
+  fit: ['Get Strong ASAP', 'Get Muscular ASAP', 'Touch My... Toe', 'I Kill You!', 'Death by Hanging', 'Calisthenics'],
 };
 
 const bySequence = (a: Page, b: Page) =>
@@ -94,40 +66,47 @@ export async function getPublished() {
 
 export const pageUrl = (page: Page) => `/${page.id}/`;
 
-const isExternal = (href?: string) => Boolean(href?.startsWith('http'));
+const sideUrl = (side: Side) => `/${sides[side].dir}/`;
 
-const blogUrl = (side: Side) => `/${sides[side].dir}/blog/`;
+const rootsOf = (pages: Page[], side: Side) =>
+  pages.filter((p) => p.data.side === side && p.data.type !== 'Blog' && !p.data.parent);
 
-const groupUrl = (side: Side, group: Group) =>
-  group.type === 'Blog' ? blogUrl(side) : `/${sides[side].dir}/${group.dir}/`;
-
-const rootsOf = (pages: Page[], side: Side, group: Group) =>
-  pages.filter((p) => p.data.side === side && p.data.type === group.type && !p.data.parent);
-
-/** Every group that has pages, or titles on the way, with what its list page shows. */
-export function groupLists(pages: Page[]) {
-  return (Object.keys(groups) as Side[]).flatMap((side) =>
-    groups[side].flatMap((group) => {
-      const { label, blurb, dir, soon = [] } = group;
-      const items = rootsOf(pages, side, group);
-      return dir && items.length + soon.length > 0
-        ? [{ side, dir, label, blurb, url: groupUrl(side, group), items, soon }]
-        : [];
-    }),
-  );
+export interface ListItem {
+  title: string;
+  description?: string;
+  /** Missing on an article that is still to come. */
+  href?: string;
+  meta?: string;
 }
 
-export const blogPosts = (pages: Page[], side?: Side) =>
+/** What Tech or Fitness opens on: published articles, then its other pages, then the titles to come. */
+export const sideItems = (pages: Page[], side: Side): ListItem[] => [
+  ...rootsOf(pages, side).map((p) => ({ title: p.data.title, description: p.data.description, href: pageUrl(p) })),
+  ...(extras[side] ?? []),
+  ...(soon[side] ?? []).map((title) => ({ title })),
+];
+
+/** Every post, newest first. */
+export const blogItems = (pages: Page[]): ListItem[] =>
   pages
-    .filter((p) => p.data.type === 'Blog' && (!side || p.data.side === side))
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+    .filter((p) => p.data.type === 'Blog')
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    .map((p) => ({
+      title: p.data.title,
+      description: p.data.description,
+      href: pageUrl(p),
+      meta: formatDate(p.data.date),
+    }));
 
 export const childrenOf = (pages: Page[], page: Page) =>
   pages.filter((p) => p.data.parent === page.id);
 
 export function siblingsOf(pages: Page[], page: Page) {
   return pages.filter(
-    (p) => p.data.parent === page.data.parent && p.data.side === page.data.side && p.data.type === page.data.type,
+    (p) =>
+      p.data.parent === page.data.parent &&
+      p.data.type === page.data.type &&
+      (p.data.type === 'Blog' || p.data.side === page.data.side),
   );
 }
 
@@ -140,32 +119,18 @@ function nodeOf(pages: Page[], page: Page): TreeItem {
 }
 
 export function sideTree(pages: Page[], side: Side): TreeItem {
-  const { label, dir } = sides[side];
-  const overview: TreeItem = { label: 'Overview', href: `/${dir}/`, children: [] };
-  const groupNodes = groups[side].map<TreeItem>((group) => {
-    if (group.href) return { label: group.label, href: group.href, external: isExternal(group.href), children: [] };
-    if (group.type === 'Blog') {
-      const posts = blogPosts(pages, side);
-      return posts.length > 0
-        ? { label: group.label, href: blogUrl(side), section: blogUrl(side), children: [] }
-        : { label: group.label, soon: true, children: [] };
-    }
-    const soon = (group.soon ?? []).map((label) => ({ label, soon: true, children: [] }));
-    const children = [...rootsOf(pages, side, group).map((p) => nodeOf(pages, p)), ...soon];
-    return children.length > 0
-      ? { label: group.label, href: groupUrl(side, group), children }
-      : { label: group.label, soon: true, children };
-  });
-  return { label, children: [overview, ...groupNodes] };
+  return {
+    label: sides[side].label,
+    href: sideUrl(side),
+    children: [
+      ...rootsOf(pages, side).map((p) => nodeOf(pages, p)),
+      ...(extras[side] ?? []).map(({ title, href }) => ({ label: title, href, children: [] })),
+      ...(soon[side] ?? []).map((label) => ({ label, soon: true, children: [] })),
+    ],
+  };
 }
 
-export function overviewRows(pages: Page[], side: Side) {
-  return groups[side].map((group) => {
-    const { label, blurb, href, soon = [] } = group;
-    const listed = rootsOf(pages, side, group).length + soon.length > 0 ? groupUrl(side, group) : undefined;
-    return { label, blurb, href: href ?? listed, external: isExternal(href) };
-  });
-}
+export const blogNode: TreeItem = { label: blog.label, href: blog.url, section: blog.url, children: [] };
 
 export const holds = (node: TreeItem, href: string): boolean =>
   node.href === href ||
@@ -177,8 +142,9 @@ export function crumbsOf(pages: Page[], page: Page) {
   for (let at: Page | undefined = page; at; at = pages.find((p) => p.id === at!.data.parent)) {
     trail.unshift({ label: at.data.title, href: at === page ? undefined : pageUrl(at) });
   }
-  const group = groups[page.data.side].find((g) => g.type === page.data.type)!;
-  return [{ label: sides[page.data.side].label, href: `/${sides[page.data.side].dir}/` }, { label: group.label, href: groupUrl(page.data.side, group) }, ...trail];
+  const { side, type } = page.data;
+  const section = type === 'Blog' ? { label: blog.label, href: blog.url } : { label: sides[side].label, href: sideUrl(side) };
+  return [section, ...trail];
 }
 
-export { formatDate } from './dates';
+export { formatDate };
