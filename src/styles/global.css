@@ -69,13 +69,8 @@ ul {
   --side: var(--resume);
   --side-2: var(--resume);
   --lit-edge: 100%;
-  --lit-text: 20%;
-  --lit-mid: 8%;
-}
-
-:root[data-theme='light'] [data-side='blog'] {
-  --lit-text: 45%;
-  --lit-mid: 18%;
+  --lit-text: 26%;
+  --lit-mid: 9%;
 }
 
 .display {
@@ -115,7 +110,7 @@ a.entry::before {
     color-mix(in srgb, var(--side-2) var(--lit-mid), transparent) 62%,
     transparent 100%
   );
-  filter: drop-shadow(0 0.375rem 0.625rem color-mix(in srgb, var(--side) 30%, transparent));
+  box-shadow: 0 1rem 1.5rem -1.25rem var(--side);
   transition:
     opacity var(--dur-slow),
     transform var(--dur) var(--ease);
@@ -173,16 +168,12 @@ a.entry:focus-visible > .desc {
       .row > *,
       .entry > * {
         animation: row-lift 1ms linear both;
+        animation-timeline: --row;
       }
 
       .row::before,
       a.entry::before {
         animation: row-light 1ms linear both;
-      }
-
-      /* A rule of its own: the build's minifier folds it into the shorthand above, which browsers then ignore. */
-      :is(.row, .entry) > *,
-      :is(.row, a.entry)::before {
         animation-timeline: --row;
       }
     }
