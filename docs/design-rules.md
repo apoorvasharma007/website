@@ -56,7 +56,8 @@ What it shows, top to bottom:
 3. Three rows: Tech, Fitness, Blog, each a big word with a short description, lit by a side-coloured
    gradient on hover, focus or press. All three are the same height, and each description stays on one line from
    360 px up: on a narrow phone the three shrink together, by a hair (Apoorva, 2026-12-27).
-4. "Say Hello": a line of text, Contact Me and Résumé buttons, then YouTube, Instagram and GitHub pills.
+4. Contact Me and Résumé buttons, then YouTube, Instagram and GitHub pills. No heading or line over them: that
+   line is on the Contact page (Apoorva, 2026-12-27).
 5. A scroll cue at the bottom that fades out after the first scroll.
 
 Laptop (wider than 800 px): both scenes side by side, each with its heading, and both headings on one line

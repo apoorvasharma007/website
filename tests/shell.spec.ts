@@ -363,14 +363,14 @@ test('About and Contact leave the phone header but stay reachable from the foote
   await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link')).toHaveText(['About', 'Contact']);
 });
 
-test('Home rows, Say Hello and the 404 heading share one display size; only the name is bigger', async ({ page }) => {
+test('Home rows and the 404 heading share one display size; only the name is bigger', async ({ page }) => {
   const size = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontSize);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const [row, hello, name] = [await size('.rows .display'), await size('.hello .display'), await size('h1')];
+  const [row, name] = [await size('.rows .display'), await size('h1')];
   await page.goto('/404.html');
   const missing = await size('h1');
-  expect(new Set([row, hello, missing]).size).toBe(1);
+  expect(new Set([row, missing]).size).toBe(1);
   expect(parseFloat(name)).toBeGreaterThan(parseFloat(row));
 });
 
@@ -477,6 +477,15 @@ test('rows that open a page are one height on each section page', async ({ page 
   }
 });
 
+test('Home ends with the Contact Me and Résumé buttons and the three links, with no heading over them', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Say Hello')).toHaveCount(0);
+  await expect(page.getByText('Hiring, collaborating')).toHaveCount(0);
+  await expect(page.locator('.reach a')).toHaveText(['Contact Me', 'Résumé', 'YouTube', 'Instagram', 'GitHub']);
+  await page.getByRole('link', { name: 'Contact Me' }).click();
+  await expect(page).toHaveURL('/contact/');
+});
+
 test('list rows light exactly like the Home row of their section, and chapter rows keep the grey plate', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const look = (el: Element) => {
@@ -573,7 +582,7 @@ test('every description on the site is one size, and no text is smaller than 14p
   await page.goto('/tech/');
   found.push(...(await sizes('.intro')), ...(await sizes('.entry .desc')));
   await page.goto('/');
-  found.push(...(await sizes('.caption')), ...(await sizes('.hello p')));
+  found.push(...(await sizes('.caption')));
   await page.goto('/blog/');
   found.push(...(await sizes('.entry .desc')));
   expect([...new Set(found)]).toEqual(['17px']);
@@ -599,7 +608,7 @@ test('nothing fades in on scroll, so nothing can flash while scrolling', async (
   await page.goto('/');
   await page.evaluate(() => scrollTo(0, 1e6));
   await page.waitForTimeout(300);
-  const names = await page.locator('.rows .row, .hello').evaluateAll((all) => all.map((el) => getComputedStyle(el).animationName));
+  const names = await page.locator('.rows .row, .reach').evaluateAll((all) => all.map((el) => getComputedStyle(el).animationName));
   expect(new Set(names)).toEqual(new Set(['none']));
 });
 

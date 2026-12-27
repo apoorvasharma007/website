@@ -64,14 +64,10 @@ const socials = [
       }
     </section>
 
-    <section class="hello">
-      <div>
-        <h2 class="display">Say Hello</h2>
-        <p class="hello-lede">Hiring, collaborating, or training together. Send a note.</p>
-        <div class="cta">
-          <a class="btn primary" href="/contact/">Contact Me</a>
-          <a class="btn resume" href={site.resume}>Résumé</a>
-        </div>
+    <section class="reach" aria-label="Contact and links">
+      <div class="cta">
+        <a class="btn primary" href="/contact/">Contact Me</a>
+        <a class="btn resume" href={site.resume}>Résumé</a>
       </div>
       <ul class="socials">
         {
@@ -473,25 +469,17 @@ const socials = [
     }
   }
 
-  .hello {
-    display: grid;
-    gap: 2.5rem;
+  .reach {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
     margin-top: var(--space-section);
   }
 
-  @media (min-width: 900px) {
-    .hello {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-      align-items: end;
-    }
-  }
-
-  .hello-lede {
-    margin-top: 1rem;
-    max-width: 36rem;
-    font-size: var(--fs-desc);
-    line-height: var(--lh-desc);
-    color: var(--body);
+  .reach .cta {
+    margin-top: 0;
   }
 
   .socials {
