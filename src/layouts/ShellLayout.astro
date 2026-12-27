@@ -10,7 +10,7 @@ import type { Page } from '../lib/pages';
 interface Props {
   title: string;
   description?: string;
-  side: Page['data']['side'];
+  side: Page['data']['side'] | 'blog';
   crumbs: { label: string; href?: string }[];
   pages: Page[];
   current: string;
@@ -90,7 +90,7 @@ const { title, description = site.description, side, crumbs, pages, current } = 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
 
-    const toggle = target.closest('.sgrp > button.nl, .sgrow > .tg');
+    const toggle = target.closest('.sgrow > .tg');
     if (toggle) {
       const open = toggle.closest('.sgrp')!.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(open));

@@ -1,0 +1,363 @@
+/* The Personal Records page. The workouts list is drawn in the browser, so these rules can't be scoped to a component. */
+.record {
+  max-width: var(--wrap-doc);
+  margin: 0 auto;
+  padding: var(--top) var(--gutter) 4.5rem;
+}
+
+.record-in {
+  max-width: 36rem;
+}
+
+/* Lifts: a drum of names, a toothed edge, and the best of the one in the middle. */
+.record .lifts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 22px minmax(0, 1fr);
+  align-items: start;
+  margin-top: 1.375rem;
+}
+
+.record .wheel {
+  height: 212px;
+  padding-block: 84px;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -webkit-mask: linear-gradient(transparent, #000 34%, #000 66%, transparent);
+  mask: linear-gradient(transparent, #000 34%, #000 66%, transparent);
+}
+
+.record .wheel::-webkit-scrollbar,
+.record .strip::-webkit-scrollbar {
+  display: none;
+}
+
+.record .wheel li {
+  height: 44px;
+  scroll-snap-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.record .wheel span {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transform-origin: 0 50%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.record .teeth {
+  display: block;
+  width: 22px;
+  height: 212px;
+  overflow: visible;
+}
+
+.record .teeth path {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.record .teeth .pin {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.record .tick .pin {
+  animation: record-tick var(--dur-fast) ease-out;
+}
+
+@keyframes record-tick {
+  40% {
+    transform: translateX(-4px);
+  }
+}
+
+/* The number stands level with the pin. The height is the wheel's, so a longer detail moves nothing below. */
+.record .best {
+  height: 212px;
+  padding: 79px 0 0 1.125rem;
+}
+
+.record .num {
+  --h: 54px;
+  display: flex;
+  align-items: baseline;
+  height: var(--h);
+  font-size: 3.25rem;
+  line-height: var(--h);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A best like 102.5 needs the room. */
+.record .num.long {
+  font-size: 2.5rem;
+}
+
+.record .digit {
+  display: block;
+  width: 0.63em;
+  height: var(--h);
+  overflow: hidden;
+  transition: width var(--dur) var(--ease);
+}
+
+.record .digit.off {
+  width: 0;
+}
+
+.record .digit > span {
+  display: block;
+  transform: translateY(calc(var(--n, 0) * -1 * var(--h)));
+  transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+}
+
+.record .digit i {
+  display: block;
+  height: var(--h);
+  font-style: normal;
+}
+
+.record .plus {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  transition: width var(--dur);
+}
+
+.record .plus.on {
+  width: 0.64em;
+}
+
+.record .part {
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+
+.record .unit {
+  margin-left: 0.4375rem;
+  font-size: var(--fs-desc);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.record .best p {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* Workouts: one strip of time over a ruler, sharp in the middle. */
+.record .months {
+  margin-top: 2.25rem;
+}
+
+.record h2 {
+  font-size: var(--fs-item);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.record .strip {
+  position: relative;
+  display: flex;
+  margin-top: 0.5rem;
+  padding-inline: calc(50% - 84px);
+  overflow-x: scroll;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+}
+
+.record .month {
+  position: relative;
+  flex: 0 0 168px;
+  height: 122px;
+  scroll-snap-align: center;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.record .month span {
+  position: absolute;
+  inset: 16px 0 auto;
+  will-change: transform, opacity;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.record .month b {
+  display: block;
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.record .month small {
+  display: block;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.record .month svg {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  width: 168px;
+  height: 18px;
+  overflow: visible;
+}
+
+.record .month path {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.record .month .done {
+  stroke: var(--dim);
+  stroke-width: 2;
+  transition: stroke var(--dur);
+}
+
+.record .month.on .done {
+  stroke: var(--accent);
+}
+
+/* The masks would cut a focus ring off, so the pin and the month name show focus instead. */
+.record .wheel:focus-visible,
+.record .strip:focus-visible {
+  outline: none;
+}
+
+.record .lifts:has(.wheel:focus-visible) .pin {
+  stroke-width: 4;
+}
+
+.record .months:has(.strip:focus-visible) .on b {
+  color: var(--accent);
+}
+
+.record .toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin: 0 auto;
+  padding: 0 0.875rem;
+  border-radius: var(--r-sm);
+  font-size: 0.9375rem;
+  color: var(--muted);
+  transition: background-color var(--dur-fast);
+}
+
+.record .toggle .icon {
+  width: 1rem;
+  height: 1rem;
+  transform: rotate(90deg);
+  transition: transform var(--dur);
+}
+
+.record .toggle[aria-expanded='true'] .icon {
+  transform: rotate(270deg);
+}
+
+.record .toggle:disabled {
+  cursor: default;
+  color: var(--dim);
+}
+
+.record .toggle:disabled .icon {
+  display: none;
+}
+
+@media (hover: hover) {
+  .record .toggle:enabled:hover {
+    background: var(--plate);
+  }
+}
+
+.record .list {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur) var(--ease),
+    visibility var(--dur);
+}
+
+.record .list.show {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.record .list > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.record .list ul {
+  columns: 2;
+  column-gap: 1.25rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--line);
+}
+
+.record .list li {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.25rem 0;
+  break-inside: avoid;
+  font-size: var(--fs-small);
+  line-height: 1.375rem;
+  color: var(--body);
+  animation: record-up var(--dur) backwards;
+  animation-delay: calc(var(--i) * 14ms);
+}
+
+.record .list time {
+  flex: none;
+  width: 1.125rem;
+  text-align: right;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes record-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 350px) {
+  .record .wheel span {
+    font-size: 1rem;
+  }
+
+  .record .num {
+    font-size: 2.75rem;
+  }
+
+  .record .num.long {
+    font-size: 2rem;
+  }
+}

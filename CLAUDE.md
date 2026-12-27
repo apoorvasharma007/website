@@ -43,11 +43,20 @@ by Cloudflare Workers. Content is Markdown, tests are Playwright.
   `src/content.config.ts`: `side` is `tech` or `fit`, `type` is one of the `pageTypes` listed there.
 - Only `status: Published` pages are built (`getPublished()` in `src/lib/pages.ts`). Drafts do not
   appear anywhere, previews included.
+- `tests/pages/` holds sample pages that only `npm test` builds, so the suite can check layouts no live
+  page uses. They are test data, never content.
+- Fitness chapters without a page yet are plain titles in the `soon` list in `src/lib/pages.ts`. Remove the
+  title when you add its page.
+- Tech and Fitness list every published page of their side by `order`, whatever its `type`. Blog posts go in
+  `src/content/pages/blog/`, so their address is `/blog/<name>/`.
 - Voice: human, plain, simple, fun. No textbook tone. Never invent a fact, number or quote. Every claim
   from outside traces to a link in `sources`. Why: the site replaces AI-written fluff.
 - Run the `unslop` skill on prose before opening a PR.
 
 ## Secrets
 
-- The site needs no secrets today. Never commit a key, token or `.env`, even one that is public by
+- The site uses one secret: `WEBSITE_READER_PASSWORD`, the password of a login that can only read the numbers
+  on the Personal Records page. It is a build secret on Cloudflare for production builds only, set by Apoorva.
+  Never add it to previews, GitHub or a file. Without it the build uses the saved numbers, so nothing else
+  needs it. Never commit a key, token or `.env`, even one that is public by
   design. Why: the repo is public.

@@ -1,52 +1,116 @@
 ---
+import { logos } from '../data/icons';
 import { site } from '../data/site';
+import Icon from '../components/Icon.astro';
 import TextPage from '../components/TextPage.astro';
+
+const username = `@${site.instagram.split('/').pop()}`;
 ---
 
 <TextPage
   title="Contact"
-  intro="Best way to reach me is email."
+  intro="Hiring, collaborating, or training together? Say hello."
   description="How to reach Apoorva Sharma."
 >
-  <div class="mail">
-    <a href={`mailto:${site.email}`}>{site.email}</a>
-    <button class="btn" type="button" data-copy={site.email}>Copy</button>
+  <div class="ways">
+    <div class="way">
+      <a href={`mailto:${site.email}`}>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={logos.gmail} />
+        <span>{site.email}</span>
+      </a>
+      <button type="button" aria-label="Copy email" data-copy={site.email}>
+        <Icon name="copy" class="copy" />
+        <Icon name="check" class="check" />
+      </button>
+    </div>
+    <div class="way">
+      <a href={site.instagram} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={logos.instagram} />
+        <span><span class="sr-only">Instagram </span>{username}</span>
+      </a>
+    </div>
   </div>
-  <div class="cta">
-    <a class="btn" href={site.github}>GitHub</a>
-    <a class="btn" href={site.youtube}>YouTube</a>
-    <a class="btn" href={site.instagram}>Instagram</a>
-  </div>
-  <p class="note">A contact form is coming. Email works until then.</p>
 </TextPage>
 
 <script>
   document.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (event) => {
     const button = event.currentTarget as HTMLButtonElement;
     await navigator.clipboard.writeText(button.dataset.copy!);
-    button.textContent = 'Copied';
-    setTimeout(() => (button.textContent = 'Copy'), 1500);
+    button.classList.add('done');
+    button.setAttribute('aria-label', 'Copied');
+    setTimeout(() => {
+      button.classList.remove('done');
+      button.setAttribute('aria-label', 'Copy email');
+    }, 1500);
   });
 </script>
 
 <style>
-  .mail {
-    margin-top: 2rem;
+  .ways {
+    margin-top: 1.5rem;
+    max-width: 30rem;
+    /* Shrinks a little on a narrow phone, so the address stays on one line beside its logo and button. */
+    font-size: min(var(--fs-desc), calc((100vw - 2 * var(--gutter) - 5.25rem) / 14.9));
+  }
+
+  .way {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1rem;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 4rem;
+    border-top: 1px solid var(--line);
   }
 
-  .mail a {
-    font-size: var(--fs-item);
+  .way:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .way a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 2.5rem;
     font-weight: 500;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 
-  .note {
-    margin-top: 2rem;
-    font-size: var(--fs-small);
-    color: var(--dim);
+  .way svg {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: var(--r-sm);
+    color: var(--muted);
+    transition: background-color var(--dur);
+  }
+
+  button :global(.check),
+  button.done :global(.copy) {
+    display: none;
+  }
+
+  button.done :global(.check) {
+    display: block;
+    color: var(--fg);
+  }
+
+  button:active {
+    background: var(--plate-hot);
+    transition: none;
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--plate);
+    }
   }
 </style>

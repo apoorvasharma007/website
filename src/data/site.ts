@@ -7,7 +7,7 @@ export const site = {
   youtube: 'https://www.youtube.com/@apoorvasharma.7',
   instagram: 'https://www.instagram.com/apoorvasharma.7',
   github: 'https://github.com/apoorvasharma007',
-  dashboard: 'https://apoorvasharma007.github.io/traininglogs/',
+  personalRecords: '/fitness/personal-records/',
 } as const;
 
 export const nav = [

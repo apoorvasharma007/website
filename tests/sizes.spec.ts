@@ -19,10 +19,13 @@ const pages = [
   '/tech/',
   '/fitness/',
   '/blog/',
-  '/tech/blog/building-traininglogs/',
+  '/tech/knowledge-base/traininglogs/',
+  '/fitness/knowledge-base/skinny-fat-solution/',
+  '/blog/building-traininglogs/',
   '/tech/projects/traininglogs/',
   '/tech/knowledge-base/system-design/caching/',
   '/fitness/knowledge-base/training/foundations/principles/',
+  '/fitness/personal-records/',
 ];
 
 for (const screen of screens) {

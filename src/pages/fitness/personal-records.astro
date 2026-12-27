@@ -1,0 +1,141 @@
+---
+import '../../styles/personal-records.css';
+import { site } from '../../data/site';
+import DocHead from '../../components/DocHead.astro';
+import Icon from '../../components/Icon.astro';
+import ShellLayout from '../../layouts/ShellLayout.astro';
+import saved from '../../data/personal-records.json';
+import {
+  countOf,
+  latestRecords,
+  liftStep,
+  monthsOf,
+  monthStep,
+  onDrum,
+  onStrip,
+  opensOn,
+  recordOf,
+  rulerOf,
+  teethAt,
+  type Records,
+} from '../../lib/personal-records';
+import { getPublished, sides } from '../../lib/pages';
+import { readTraining } from '../../lib/training-db';
+
+const { label, dir } = sides.fit;
+const pages = await getPublished();
+
+const password = process.env.WEBSITE_READER_PASSWORD;
+const records = await latestRecords({
+  database: password ? () => readTraining(password) : null,
+  published: async () => {
+    const response = await fetch(new URL(site.personalRecords, Astro.site), { signal: AbortSignal.timeout(10_000) });
+    return response.ok ? response.text() : '';
+  },
+  saved: saved as Records,
+  log: (line) => console.log(`[personal records] ${line}`),
+});
+
+// The page arrives drawn: one lift chosen with its best, and the newest month. The script takes over from there.
+const { lifts } = records;
+const chosen = opensOn(lifts);
+const record = recordOf(lifts[chosen]);
+const months = monthsOf(records.workouts);
+const newest = months.length - 1;
+---
+
+<ShellLayout
+  title={`Personal Records | ${site.name}`}
+  description="My best lifts and every workout, month by month."
+  side="fit"
+  crumbs={[{ label, href: `/${dir}/` }, { label: 'Personal Records' }]}
+  pages={pages}
+  current={site.personalRecords}
+>
+  <div class="record">
+    <div class="record-in">
+      <DocHead title="Personal Records" />
+
+      <section class="lifts" aria-label="Lifts">
+        <ul class="wheel" role="listbox" tabindex="0" aria-label="Exercise" aria-activedescendant={`lift-${chosen}`}>
+          {
+            lifts.map((lift, i) => (
+              <li
+                id={`lift-${i}`}
+                role="option"
+                aria-label={[lift.name, lift.detail].filter(Boolean).join(', ')}
+                aria-selected={i === chosen ? 'true' : 'false'}
+              >
+                <span style={onDrum(i - chosen)}>{lift.name}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <svg class="teeth" viewBox="0 0 22 212" aria-hidden="true">
+          <path class="edge" d={teethAt(chosen)}></path>
+          <path class="pin" d="M0 106H22"></path>
+        </svg>
+        <div class="best">
+          <div class:list={['num', { long: record.part }]} aria-hidden="true">
+            <span class:list={['plus', { on: lifts[chosen].added }]}>+</span>
+            {
+              record.digits.map((n) => (
+                <span class:list={['digit', { off: n === ' ' }]} style={n === ' ' ? undefined : `--n: ${n}`}>
+                  <span>{Array.from({ length: 10 }, (_, i) => <i>{i}</i>)}</span>
+                </span>
+              ))
+            }
+            <span class="part">{record.part}</span>
+            <span class="unit">{lifts[chosen].unit}</span>
+          </div>
+          <p class="how">{record.how}</p>
+          <p class="detail">{record.detail}</p>
+          <p class="said sr-only" aria-live="polite">{record.said}</p>
+        </div>
+      </section>
+
+      <section class="months" aria-label="Workouts by month">
+        <h2>Workouts</h2>
+        <div class="strip" role="group" tabindex="0" aria-label="Months, use the arrow keys">
+          {
+            months.map((month, i) => {
+              const { rest, done } = rulerOf(month);
+              return (
+                <div class:list={['month', { on: i === newest }]}>
+                  <span style={onStrip(i - newest)}>
+                    <b>{month.name}</b>
+                    <small>{month.year}</small>
+                  </span>
+                  <svg viewBox={`0 0 ${monthStep} 18`} aria-hidden="true">
+                    <path class="rest" d={rest} />
+                    <path class="done" d={done} />
+                  </svg>
+                </div>
+              );
+            })
+          }
+        </div>
+        <button class="toggle" type="button" aria-expanded="false" aria-controls="workouts">
+          <span class="count">{countOf(months[newest])}</span>
+          <Icon name="chev" />
+        </button>
+        <div class="list" id="workouts"><div><ul></ul></div></div>
+      </section>
+
+      <script is:inline define:vars={{ top: chosen * liftStep }}>
+        // Runs before the first paint, so neither list is ever seen anywhere else.
+        document.querySelector('.wheel').scrollTop = top;
+        document.querySelector('.strip').scrollLeft = 1e6;
+      </script>
+      <script type="application/json" id="records" is:inline set:html={JSON.stringify(records).replaceAll('<', '\\u003c')} />
+    </div>
+  </div>
+</ShellLayout>
+
+<script>
+  import type { Records } from '../../lib/personal-records';
+  import { startPersonalRecords } from '../../lib/personal-records-view';
+
+  const records: Records = JSON.parse(document.getElementById('records')!.textContent!);
+  startPersonalRecords(document.querySelector<HTMLElement>('.record')!, records);
+</script>

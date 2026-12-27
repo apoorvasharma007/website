@@ -1,8 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { sideRows } from '../src/data/home';
+
+// Pages under system-design, training, building-traininglogs and projects/traininglogs are samples from
+// tests/pages. They exist only in the test build.
 
 const chapter = '/tech/knowledge-base/system-design/caching/';
 const book = '/tech/knowledge-base/system-design/';
-const article = '/tech/blog/building-traininglogs/';
+const article = '/blog/building-traininglogs/';
 const bareArticle = '/tech/projects/website/';
 const project = '/tech/projects/traininglogs/';
 const fitChapter = '/fitness/knowledge-base/training/foundations/principles/';
@@ -26,7 +30,7 @@ test('chapter shows breadcrumb, callout, table, code, and only a Previous link',
   await page.goto(chapter);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Caching Strategies');
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(
-    'Tech/Knowledge Base/System Design/Caching Strategies',
+    'Tech/System Design/Caching Strategies',
   );
   await expect(page.locator('.note b')).toHaveText('Note');
   await expect(page.locator('.tbl table').first()).toBeVisible();
@@ -129,12 +133,12 @@ test('only the group holding the current page is open', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(chapter);
   const tree = page.getByRole('navigation', { name: 'Pages' });
-  await expect(tree.getByRole('button', { name: 'Tech' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(tree.getByRole('button', { name: 'Fitness' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(tree.getByRole('button', { name: 'Expand Tech' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(tree.getByRole('button', { name: 'Expand Fitness' })).toHaveAttribute('aria-expanded', 'false');
   await expect(tree.getByRole('link', { name: 'Caching Strategies' })).toHaveAttribute('aria-current', 'page');
-  await expect(tree.getByRole('link', { name: 'Training' })).toBeHidden();
-  await tree.getByRole('button', { name: 'Fitness' }).click();
-  await expect(tree.getByRole('link', { name: 'Dashboard' })).toBeVisible();
+  await expect(tree.getByRole('link', { name: 'Training', exact: true })).toBeHidden();
+  await tree.getByRole('button', { name: 'Expand Fitness' }).click();
+  await expect(tree.getByRole('link', { name: 'Personal Records' })).toBeVisible();
 });
 
 test('phone menu slides in, and Escape closes it', async ({ page }) => {
@@ -163,68 +167,117 @@ test('theme toggle works in the shell and the choice persists', async ({ page })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('Tech on Home opens the Tech overview, whose rows lead to real pages', async ({ page }) => {
+test('Tech on Home opens straight onto its pages, and each one opens', async ({ page }) => {
   await page.goto('/');
   await page.locator('.row[data-side="tech"]').click();
   await expect(page).toHaveURL('/tech/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Tech/Overview');
-  await expect(page.locator('.rows .word')).toHaveText([
-    'Knowledge Base',
-    'Projects',
-    'DemosSoon',
-    'TutorialsSoon',
-    'Blog',
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tech');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Tech');
+  // The last two are sample pages.
+  await expect(page.locator('.items a.entry strong')).toHaveText([
+    'The traininglogs Journey',
+    'This Website',
+    'traininglogs',
+    'System Design',
   ]);
-  await page.locator('.rows .row', { hasText: 'Knowledge Base' }).click();
-  await expect(page).toHaveURL('/tech/knowledge-base/system-design/');
+  await expect(page.locator('.items .soon')).toHaveCount(0);
+  await page.locator('.items .entry', { hasText: 'The traininglogs Journey' }).click();
+  await expect(page).toHaveURL('/tech/knowledge-base/traininglogs/');
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tech' }).click();
+  await expect(page).toHaveURL('/tech/');
 });
 
-test('Fitness overview links the dashboard out and marks Programs as soon', async ({ page }) => {
-  await page.goto('/fitness/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
-  const dashboard = page.locator('.rows .row', { hasText: 'Dashboard' });
-  await expect(dashboard).toHaveAttribute('href', 'https://apoorvasharma007.github.io/traininglogs/');
-  await expect(dashboard).toHaveAttribute('target', '_blank');
-  await expect(page.locator('.rows .row.soon .word')).toHaveText(['ProgramsSoon', 'BlogSoon']);
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Fitness/Overview');
+test('Fitness lists its articles, then Personal Records, then the coming ones greyed and unlinked', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.row[data-side="fit"]').click();
+  await expect(page).toHaveURL('/fitness/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fitness');
+  await expect(page.locator('.items .entry strong')).toHaveText([
+    'Skinny Fat Solution',
+    'Training', // a sample page
+    'Personal Records',
+    'Get Strong ASAP',
+    'Get Muscular ASAP',
+    'Touch My... Toe',
+    'I Kill You!',
+    'Death by Hanging',
+    'Calisthenics',
+  ]);
+  await expect(page.locator('.items a.entry')).toHaveCount(3);
+  await expect(page.locator('.items .entry.soon')).toHaveCount(6);
+  await expect(page.locator('.items .entry.soon').first()).toHaveText(/^Get Strong ASAP\s*Soon$/);
 });
 
-test('blog lists posts newest first, as separate cards, per side and for both', async ({ page }) => {
-  await page.goto('/tech/blog/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tech Blog');
-  await expect(page.locator('#side')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText([
-    'Tech',
-    'Fitness',
-    'Blog',
-    'About',
-    'Contact',
-  ]);
+test('a list title has the weight of the big Home words at the size of a tile', async ({ page }) => {
+  await page.goto('/');
+  const word = await page.locator('.rows .display').first().evaluate((el) => {
+    const css = getComputedStyle(el);
+    return { family: css.fontFamily, weight: css.fontWeight };
+  });
+  for (const path of ['/tech/', '/fitness/', '/blog/']) {
+    await page.goto(path);
+    const title = await page.locator('.items .entry strong').first().evaluate((el) => {
+      const css = getComputedStyle(el);
+      return { family: css.fontFamily, weight: css.fontWeight, size: css.fontSize };
+    });
+    expect(title, path).toEqual({ ...word, size: '19px' });
+  }
+});
+
+test('the sidebar has Tech, Fitness and Blog, whose names open the section and whose arrows only fold it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tech/knowledge-base/traininglogs/');
+  const tree = page.getByRole('navigation', { name: 'Pages' });
+  await expect(tree.locator('.section > .sgrow > a, a.section')).toHaveText(['Tech', 'Fitness', 'Blog']);
+  for (const gone of ['Overview', 'Knowledge Base', 'Projects', 'Demos', 'Tutorials', 'Programs']) {
+    await expect(tree.getByText(gone, { exact: true })).toHaveCount(0);
+  }
+  await tree.getByRole('button', { name: 'Expand Tech' }).click();
+  await expect(tree.getByRole('link', { name: 'The traininglogs Journey' })).toBeHidden();
+  await expect(page).toHaveURL('/tech/knowledge-base/traininglogs/');
+  await tree.getByRole('link', { name: 'Tech', exact: true }).click();
+  await expect(page).toHaveURL('/tech/');
+  await expect(tree.getByRole('link', { name: 'Tech', exact: true })).toHaveAttribute('aria-current', 'page');
+  await tree.getByRole('link', { name: 'Blog' }).click();
+  await expect(page).toHaveURL('/blog/');
+  await expect(tree.getByRole('link', { name: 'Blog' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('a numbered list shows one plain number per item', async ({ page }) => {
+  await page.goto('/fitness/knowledge-base/skinny-fat-solution/');
+  const list = page.locator('.prose ol').first();
+  expect(await list.evaluate((el) => getComputedStyle(el).listStyleType)).toBe('decimal');
+  expect(await list.locator('li').first().evaluate((el) => getComputedStyle(el, '::before').content)).toMatch(/none|normal/);
+});
+
+test('Fitness lists the written chapter as a link and the coming ones as plain titles', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/fitness/knowledge-base/skinny-fat-solution/');
+  const tree = page.getByRole('navigation', { name: 'Pages' });
+  await expect(tree.getByRole('link', { name: 'Skinny Fat Solution' })).toHaveAttribute('aria-current', 'page');
+  await expect(tree.locator('.nl.soon', { hasText: 'Get Strong ASAP' })).toBeVisible();
+  await expect(tree.getByRole('link', { name: 'Get Strong ASAP' })).toHaveCount(0);
+  await expect(page.locator('.prose ol li')).toHaveCount(9);
+});
+
+test('Blog lists posts with their dates, and a post leads back to it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/blog/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Blog');
   await expect(page.locator('.items .entry strong')).toHaveText([
     'Building traininglogs: A Python Pipeline for My Gym Data',
   ]);
   await expect(page.locator('.items .entry').first()).toContainText('2 Apr 2026');
-
-  await page.goto('/fitness/blog/');
-  await expect(page.locator('.items .entry')).toHaveCount(0);
-
-  await page.goto('/blog/');
-  await expect(page.locator('.items .entry')).toHaveCount(1);
-  await expect(page.locator('.items .entry').first()).toContainText('Tech, 2 Apr 2026');
-});
-
-test('sidebar has no Home item and lists no posts, only a Blog link', async ({ page }) => {
-  await page.goto('/tech/blog/building-traininglogs/');
+  await expect(page.locator('.empty')).toHaveCount(0);
+  await page.locator('.items .entry').first().click();
+  await expect(page).toHaveURL(article);
   const tree = page.getByRole('navigation', { name: 'Pages' });
   await expect(tree.getByRole('link', { name: 'Home' })).toHaveCount(0);
   await expect(tree.getByRole('link', { name: 'Building traininglogs' })).toHaveCount(0);
-  await expect(tree.getByRole('link', { name: 'Blog' }).first()).toHaveAttribute('href', '/tech/blog/');
+  await expect(tree.getByRole('link', { name: 'Blog' })).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('link', { name: 'Apoorva Sharma' })).toHaveAttribute('href', '/');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Blog' })).toHaveAttribute(
-    'href',
-    '/tech/blog/',
-  );
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Blog' }).click();
+  await expect(page).toHaveURL('/blog/');
 });
 
 test('sidebar never scrolls sideways', async ({ page }) => {
@@ -248,7 +301,7 @@ test('Home footer has About and Contact, other pages add Home', async ({ page })
 
 test('cards stay small on a phone however long the text is', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ['/tech/blog/', '/tech/knowledge-base/system-design/']) {
+  for (const path of ['/blog/', '/tech/', '/fitness/', '/tech/knowledge-base/system-design/']) {
     await page.goto(path);
     for (const height of await page.locator('.items .entry').evaluateAll((all) => all.map((c) => c.getBoundingClientRect().height))) {
       expect(height).toBeLessThan(230);
@@ -275,7 +328,7 @@ test('the top bar stays on screen while scrolling Blog and a content page', asyn
 
 test('on a short page the footer sits at the bottom of the screen', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ['/fitness/blog/', '/404.html', '/fitness/knowledge-base/training/foundations/']) {
+  for (const path of ['/blog/', '/404.html', '/fitness/knowledge-base/training/foundations/']) {
     await page.goto(path);
     const bottom = await page.locator('footer').evaluate((el) => el.getBoundingClientRect().bottom);
     expect(Math.round(bottom)).toBe(900);
@@ -284,7 +337,7 @@ test('on a short page the footer sits at the bottom of the screen', async ({ pag
 
 test('the footer rule is as wide as the text above it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/tech/blog/');
+  await page.goto('/about/');
   const [rule, title] = await Promise.all([
     page.locator('footer .inner').evaluate((el) => el.getBoundingClientRect().left),
     page.locator('h1').evaluate((el) => el.getBoundingClientRect().left),
@@ -292,10 +345,10 @@ test('the footer rule is as wide as the text above it', async ({ page }) => {
   expect(Math.round(rule)).toBe(Math.round(title));
 });
 
-test('phone header on Blog is one row with the full name, Tech, Fitness, Blog and the theme button', async ({ page }) => {
+test('phone header on About is one row with the full name, Tech, Fitness, Blog and the theme button', async ({ page }) => {
   for (const width of [360, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/blog/');
+    await page.goto('/about/');
     await expect(page.getByRole('link', { name: 'Apoorva Sharma' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Tech', 'Fitness', 'Blog']);
     await expect(page.getByRole('button', { name: 'Switch theme' })).toBeVisible();
@@ -310,44 +363,25 @@ test('About and Contact leave the phone header but stay reachable from the foote
   await expect(page.getByRole('navigation', { name: 'Footer' }).getByRole('link')).toHaveText(['About', 'Contact']);
 });
 
-test('Home rows, Say Hello, Overview rows and the 404 heading share one display size; only the name is bigger', async ({ page }) => {
+test('Home rows and the 404 heading share one display size; only the name is bigger', async ({ page }) => {
   const size = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontSize);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const [row, hello, name] = [await size('.rows .display'), await size('.hello .display'), await size('h1')];
-  await page.goto('/tech/');
-  const overview = await size('.rows .display');
+  const [row, name] = [await size('.rows .display'), await size('h1')];
   await page.goto('/404.html');
   const missing = await size('h1');
-  expect(new Set([row, hello, overview, missing]).size).toBe(1);
+  expect(new Set([row, missing]).size).toBe(1);
   expect(parseFloat(name)).toBeGreaterThan(parseFloat(row));
 });
 
 test('phone nav links are spaced evenly between the name and the theme button', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
-  await page.goto('/blog/');
+  await page.goto('/about/');
   const gaps = await page.evaluate(() => {
     const edges = [document.querySelector('.brand'), ...document.querySelectorAll('header .link:not(.secondary)'), document.querySelector('.theme-toggle')].map((e) => e!.getBoundingClientRect());
     return edges.slice(1).map((r, i) => r.left - edges[i].right);
   });
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(4);
-});
-
-test('every Overview row has a one-line description, on a phone too', async ({ page }) => {
-  for (const [width, path] of [[360, '/tech/'], [360, '/fitness/'], [390, '/tech/'], [390, '/fitness/'], [1440, '/tech/']] as const) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto(path);
-    const heights = await page.locator('.rows .row').evaluateAll((all) => all.map((r) => r.getBoundingClientRect().height));
-    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(2);
-    const clipped = await page.locator('.blurb').evaluateAll((all) => all.filter((b) => b.scrollWidth > b.clientWidth).length);
-    expect(clipped).toBe(0);
-  }
-});
-
-test('Overview has no visible title, only the intro and rows', async ({ page }) => {
-  await page.goto('/tech/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overview');
-  expect(await page.locator('h1').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
 });
 
 test('on a phone each Home row shows its word above its description', async ({ page }) => {
@@ -366,7 +400,7 @@ test('on a phone each Home row shows its word above its description', async ({ p
 
 test('page content starts close under the top bar on every page type', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [path, selector] of [['/tech/knowledge-base/system-design/caching/', 'h1'], ['/tech/blog/', 'h1'], ['/tech/', '.lede']] as const) {
+  for (const [path, selector] of [['/tech/knowledge-base/system-design/caching/', 'h1'], ['/blog/', 'h1'], ['/tech/', 'h1']] as const) {
     await page.goto(path);
     const gap = await page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().top - 64);
     expect(gap).toBeLessThanOrEqual(40);
@@ -375,7 +409,7 @@ test('page content starts close under the top bar on every page type', async ({ 
 
 test('a row glows when hovered with a mouse', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/tech/');
+  await page.goto('/');
   const row = page.locator('.rows .row').nth(1);
   const glow = () => row.evaluate((el) => getComputedStyle(el, '::before').opacity);
   expect(await glow()).toBe('0');
@@ -383,8 +417,147 @@ test('a row glows when hovered with a mouse', async ({ page }) => {
   await expect.poll(glow).toBe('1');
 });
 
+test("Blog is the yellow of the Résumé button, on its dot and its Home row, in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const theme of ['dark', 'light']) {
+    await page.goto('/');
+    const button = await page.locator('.btn.resume').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(button).toBe('rgb(255, 230, 0)');
+    const side = (name: string) => page.locator('.row[data-side="blog"]').evaluate((el, n) => getComputedStyle(el).getPropertyValue(n).trim(), name);
+    expect([await side('--side'), await side('--side-2')], theme).toEqual(['#ffe600', '#ffe600']);
+    await page.goto('/blog/');
+    expect(await page.locator('.dot.blog').evaluate((el) => getComputedStyle(el).backgroundColor), theme).toBe(button);
+    await page.getByRole('button', { name: 'Switch theme' }).click();
+  }
+});
+
+test('Home shows the short line of each section, and the section page opens with its own', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.rows .row-text')).toHaveText(sideRows.map((row) => row.description));
+  for (const { href, description, overview } of sideRows) {
+    expect(description).not.toMatch(/[.]$/);
+    await page.goto(href);
+    await expect(page.locator('.intro')).toHaveText(overview);
+  }
+});
+
+test('the three Home rows are one height, with each description on one line of one size', async ({ page }) => {
+  for (const width of [320, 360, 375, 390, 393, 430, 440, 600, 899, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const rows = await page.locator('.rows .row').evaluateAll((all) =>
+      all.map((el) => {
+        const text = el.querySelector('.row-text')!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return {
+          height: Math.round(el.getBoundingClientRect().height * 10) / 10,
+          size: getComputedStyle(text).fontSize,
+          lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
+        };
+      }),
+    );
+    expect(new Set(rows.map((r) => r.height)).size, `heights at ${width}`).toBe(1);
+    expect(new Set(rows.map((r) => r.size)).size, `text sizes at ${width}`).toBe(1);
+    if (width >= 360) expect(rows.map((r) => r.lines), `lines at ${width}`).toEqual([1, 1, 1]);
+  }
+});
+
+test('rows that open a page are one height on each section page', async ({ page }) => {
+  for (const width of [320, 375, 393, 430, 768, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/tech/', '/fitness/', '/blog/']) {
+      await page.goto(path);
+      for (const selector of ['.items a.entry', '.items .soon']) {
+        const heights = await page.locator(selector).evaluateAll((all) => all.map((el) => el.getBoundingClientRect().height));
+        if (heights.length) expect(Math.max(...heights) - Math.min(...heights), `${selector} on ${path} at ${width}`).toBeLessThan(0.5);
+      }
+    }
+  }
+});
+
+test('Home ends with the Contact Me and Résumé buttons and the three links, with no heading over them', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Say Hello')).toHaveCount(0);
+  await expect(page.getByText('Hiring, collaborating')).toHaveCount(0);
+  await expect(page.locator('.reach a')).toHaveText(['Contact Me', 'Résumé', 'YouTube', 'Instagram', 'GitHub']);
+  await page.getByRole('link', { name: 'Contact Me' }).click();
+  await expect(page).toHaveURL('/contact/');
+});
+
+test('list rows light exactly like the Home row of their section, and chapter rows keep the grey plate', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const look = (el: Element) => {
+    const css = getComputedStyle(el, '::before');
+    return { image: css.backgroundImage, plate: css.backgroundColor, radius: css.borderRadius, transform: css.transform, duration: css.transitionDuration, shadow: css.boxShadow };
+  };
+  for (const [side, path] of [['tech', '/tech/'], ['fit', '/fitness/'], ['blog', '/blog/']]) {
+    await page.goto('/');
+    const home = await page.locator(`.rows .row[data-side="${side}"]`).evaluate(look);
+    expect(home).toMatchObject({ plate: 'rgba(0, 0, 0, 0)', radius: '0px', transform: 'none', duration: '0.5s', shadow: 'none' });
+    expect(home.image).toContain('linear-gradient(90deg');
+    await page.goto(path);
+    const row = page.locator('.items a.entry').first();
+    expect(await row.evaluate(look), path).toEqual(home);
+    const light = () => row.evaluate((el) => getComputedStyle(el, '::before').opacity);
+    expect(await light(), path).toBe('0');
+    await row.hover();
+    await expect.poll(light, path).toBe('1');
+    await page.mouse.move(0, 0);
+    await expect.poll(light, path).toBe('0');
+    await page.keyboard.press('Tab');
+    await row.focus();
+    await expect.poll(light, path).toBe('1');
+  }
+  await page.goto('/fitness/');
+  const soon = page.locator('.entry.soon').first();
+  await soon.hover();
+  expect(await soon.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
+
+  await page.goto('/tech/knowledge-base/system-design/');
+  const chapterRow = await page.locator('.items a.entry').first().evaluate(look);
+  expect(chapterRow.image).toBe('none');
+  expect(chapterRow.plate).not.toBe('rgba(0, 0, 0, 0)');
+  expect(chapterRow.radius).toBe('12px');
+});
+
+test('on a touch screen no list row lights or moves while scrolling, and a press lights it at once', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 600 } });
+  const page = await context.newPage();
+  for (const [path, selector] of [['/', '.rows .row'], ['/fitness/', '.items .entry']]) {
+    await page.goto(path);
+    const rows = page.locator(selector);
+    for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+      await page.evaluate((s) => scrollTo({ top: s * document.documentElement.scrollHeight, behavior: 'instant' }), share);
+      await page.waitForTimeout(100);
+      const changed = await rows.evaluateAll((all) =>
+        all.filter((el) => {
+          const light = getComputedStyle(el, '::before');
+          const lit = light.display !== 'none' && light.opacity !== '0';
+          return lit || [el, ...el.children].some((e) => getComputedStyle(e).transform !== 'none' || getComputedStyle(e).animationName !== 'none');
+        }).length,
+      );
+      expect(changed, `${path} at ${share}`).toBe(0);
+    }
+    const row = rows.first();
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.boundingBox())!;
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    const pressed = await row.evaluate((el) => {
+      const css = getComputedStyle(el, '::before');
+      return { opacity: css.opacity, duration: css.transitionDuration, transform: css.transform };
+    });
+    expect(pressed, path).toEqual({ opacity: '1', duration: '0s', transform: 'none' });
+    await page.mouse.move(box.x + 20, 5);
+    await page.mouse.up();
+  }
+  await context.close();
+});
+
 test('a row has a pressed glow for touch and no row is lit by scrolling', async ({ page }) => {
-  await page.goto('/tech/');
+  await page.goto('/');
   const pressed = await page.evaluate(() =>
     [...document.styleSheets].some((sheet) => {
       try {
@@ -407,10 +580,10 @@ test('every description on the site is one size, and no text is smaller than 14p
   await page.goto('/fitness/knowledge-base/training/');
   found.push(...(await sizes('.section p')));
   await page.goto('/tech/');
-  found.push(...(await sizes('.lede')), ...(await sizes('.blurb')));
+  found.push(...(await sizes('.intro')), ...(await sizes('.entry .desc')));
   await page.goto('/');
-  found.push(...(await sizes('.row-desc')), ...(await sizes('.caption')), ...(await sizes('.hello p')));
-  await page.goto('/tech/blog/');
+  found.push(...(await sizes('.caption')));
+  await page.goto('/blog/');
   found.push(...(await sizes('.entry .desc')));
   expect([...new Set(found)]).toEqual(['17px']);
 
@@ -435,7 +608,7 @@ test('nothing fades in on scroll, so nothing can flash while scrolling', async (
   await page.goto('/');
   await page.evaluate(() => scrollTo(0, 1e6));
   await page.waitForTimeout(300);
-  const names = await page.locator('.rows .row, .hello').evaluateAll((all) => all.map((el) => getComputedStyle(el).animationName));
+  const names = await page.locator('.rows .row, .reach').evaluateAll((all) => all.map((el) => getComputedStyle(el).animationName));
   expect(new Set(names)).toEqual(new Set(['none']));
 });
 
@@ -476,9 +649,11 @@ test('pressing never greys text, and hovering a link shows a plate, not an under
   const pressed = await look();
   expect(pressed.opacity).toBe('1');
   expect(pressed.decoration).toBe('none');
+  // Letting go follows the link. Wait for that page, or the next goto can be cut off halfway.
   await page.mouse.up();
+  await page.waitForURL('/tech/');
 
-  await page.goto('/tech/blog/');
+  await page.goto('/blog/');
   const entry = page.locator('.entry').first();
   await entry.hover();
   expect(await entry.locator('strong').evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
@@ -488,10 +663,11 @@ test('pressing never greys text, and hovering a link shows a plate, not an under
 
 test('a pressed row lights at once with no fade, and iOS tap extras are switched off', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/tech/');
+  await page.goto('/');
   const row = page.locator('.rows .row').first();
   const highlight = await row.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'));
   expect(highlight).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+  await row.scrollIntoViewIfNeeded();
   const box = (await row.boundingBox())!;
   await page.mouse.move(box.x + 20, box.y + 20);
   await page.mouse.down();
@@ -502,5 +678,5 @@ test('a pressed row lights at once with no fade, and iOS tap extras are switched
   expect(glow).toEqual({ opacity: '1', duration: '0s' });
   await page.mouse.move(box.x + 20, 5);
   await page.mouse.up();
-  await expect(page).toHaveURL(/\/tech\/$/);
+  await expect(page).toHaveURL('/');
 });

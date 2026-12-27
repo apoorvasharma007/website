@@ -3,7 +3,7 @@ import '../styles/tree.css';
 import Icon from './Icon.astro';
 import TreeNode from './TreeNode.astro';
 import { site } from '../data/site';
-import { sideTree, type Page } from '../lib/pages';
+import { blogNode, sideTree, type Page } from '../lib/pages';
 
 interface Props {
   pages: Page[];
@@ -18,6 +18,7 @@ const { pages, current } = Astro.props;
   <nav class="side-nav" aria-label="Pages">
     <TreeNode node={sideTree(pages, 'tech')} current={current} dot="tech" />
     <TreeNode node={sideTree(pages, 'fit')} current={current} dot="fit" />
+    <TreeNode node={blogNode} current={current} dot="blog" />
     <a class="nl" href="/about/"><Icon name="user" />About</a>
     <a class="nl" href="/contact/"><Icon name="doc" />Contact</a>
   </nav>

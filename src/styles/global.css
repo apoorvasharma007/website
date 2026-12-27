@@ -58,8 +58,14 @@ ul {
 }
 
 [data-side='blog'] {
-  --side: var(--tech);
-  --side-2: var(--fit);
+  --side: var(--resume);
+  --side-2: var(--resume);
+}
+
+/* The dark theme uses a little less of this yellow, or the white words on it can't be read. */
+:root:not([data-theme='light']) [data-side='blog'] {
+  --glow-from: 40%;
+  --glow-mid: 18%;
 }
 
 .display {
@@ -90,8 +96,8 @@ ul {
   transition: opacity var(--dur-slow);
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--side) 50%, transparent),
-    color-mix(in srgb, var(--side-2) 22%, transparent) 62%,
+    color-mix(in srgb, var(--side) var(--glow-from, 50%), transparent),
+    color-mix(in srgb, var(--side-2) var(--glow-mid, 22%), transparent) 62%,
     transparent 100%
   );
 }
@@ -237,21 +243,21 @@ ul {
 
 
 /* One hover for every link: a soft grey plate behind it, never an underline and never greyed text. */
-:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, h2 a, .brand, .side-head) {
+:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, .way a, h2 a, .brand, .side-head) {
   border-radius: var(--r-sm);
   transition:
     background-color var(--dur),
     box-shadow var(--dur);
 }
 
-:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, h2 a, .brand, .side-head):active {
+:where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, .way a, h2 a, .brand, .side-head):active {
   background: var(--plate-hot);
   box-shadow: 0 0 0 0.3em var(--plate-hot);
   transition: none;
 }
 
 @media (hover: hover) {
-  :where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, h2 a, .brand, .side-head):hover {
+  :where(.prose p a, .prose li a, .crumb a, .footer-links a, .side-foot a, .pager a, .way a, h2 a, .brand, .side-head):hover {
     background: var(--plate);
     box-shadow: 0 0 0 0.3em var(--plate);
   }

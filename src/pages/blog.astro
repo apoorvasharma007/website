@@ -1,8 +1,8 @@
 ---
-import BlogList from '../components/BlogList.astro';
-import { blogPosts, getPublished } from '../lib/pages';
+import SectionList from '../components/SectionList.astro';
+import { blog, blogItems, getPublished } from '../lib/pages';
 
-const posts = blogPosts(await getPublished());
+const pages = await getPublished();
 ---
 
-<BlogList posts={posts} title="Blog" description="Everything I write, on both sides." showSide />
+<SectionList title={blog.label} side="blog" url={blog.url} pages={pages} items={blogItems(pages)} />
