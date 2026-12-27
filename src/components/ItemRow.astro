@@ -7,13 +7,15 @@ interface Props {
   title: string;
   description?: string;
   meta?: string;
+  /** Lights in its section's colour, like a row on Home. Without it a row gets the grey plate. */
+  lit?: boolean;
 }
 
-const { href, title, description, meta } = Astro.props;
+const { href, title, description, meta, lit = false } = Astro.props;
 const Row = href ? 'a' : 'div';
 ---
 
-<Row class:list={['entry', { soon: !href }]} href={href}>
+<Row class:list={['entry', { row: lit && href, soon: !href }]} href={href}>
   {
     href ? (
       <strong>{title}</strong>
@@ -63,7 +65,8 @@ const Row = href ? 'a' : 'div';
     opacity: 0.55;
   }
 
-  .entry::before {
+  /* A lit row takes the light every `.row` has, from global.css. */
+  .entry:not(.row)::before {
     content: '';
     position: absolute;
     inset: 0 calc(-1 * var(--bleed));
@@ -74,18 +77,18 @@ const Row = href ? 'a' : 'div';
     transition: opacity var(--dur);
   }
 
-  .soon::before {
+  .entry.soon::before {
     display: none;
   }
 
-  .entry:active::before {
+  .entry:not(.row):active::before {
     background: var(--plate-hot);
     opacity: 1;
     transition: none;
   }
 
   @media (hover: hover) {
-    .entry:hover::before {
+    .entry:not(.row):hover::before {
       opacity: 1;
     }
   }
@@ -95,6 +98,18 @@ const Row = href ? 'a' : 'div';
     font-size: var(--fs-desc);
     line-height: var(--lh-desc);
     color: var(--muted);
+  }
+
+  /* On the light, a description takes the brighter colour it has on Home, so it can be read. */
+  .row:active .desc,
+  .row:focus-visible .desc {
+    color: var(--body);
+  }
+
+  @media (hover: hover) {
+    .row:hover .desc {
+      color: var(--body);
+    }
   }
 
   .meta {

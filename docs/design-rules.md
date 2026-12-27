@@ -28,7 +28,13 @@ Fixed:
   "i love"). Code uses the `--mono` system stack. No other fonts.
 - Two sides, two colours: Tech is `--tech` blue with `--t2` cyan, Fitness is `--fit` pink with `--f2`
   purple. A page or element gets its side colour through `data-side`, never a hard-coded colour. Blog is
-  the Résumé button's yellow, `--resume`, for its dot and its row on Home (Apoorva, 2026-12-27).
+  the Résumé button's yellow, `--resume`, for its dot and its rows (Apoorva, 2026-12-27).
+- Rows on Home and on the Tech, Fitness and Blog pages light one way (`.row` in `src/styles/global.css`): a
+  gradient from the left in the side's colour, on hover, on keyboard focus, and at once on a press. The grey plate
+  belongs only to the chapter rows inside a book page.
+- Nothing lights, lifts, moves or fades in because of scrolling, on any device. Tried and dropped twice
+  (2026-10-15 and 2026-12-27): a phone can't tell which row to pick, and scrolling feels strange. If a request
+  sounds like it, remind Apoorva of this before building anything.
 - Links: one hover everywhere, a soft grey plate behind the link (`--plate`, `--plate-hot` on press). Never
   an underline, never greyed text.
 - Motion: page changes cross-fade through view transitions; the top bar, sidebar, footer and theme toggle
@@ -76,9 +82,9 @@ The three sections. Each opens straight onto its pages, with no level in between
 
 Fixed:
 - The title, the section's `overview` line (`sideRows` in `src/data/home.ts`, beside its short line for Home),
-  then one row per page. A row is the title in the Overview's heavy, tight Inter at tile size (`--fs-item`), the page's one-line description under it, and the grey plate on hover.
+  then one row per page. A row is the title in the Overview's heavy, tight Inter at tile size (`--fs-item`), the page's one-line description under it, lit exactly like a row on Home.
 - Tech lists its pages by `order`. Fitness lists its published articles, then Personal Records, then the titles
-  still to be written, greyed, with the "Soon" tag and no link.
+  still to be written, greyed, with the "Soon" tag and no link. They never light.
 - Blog lists every post, newest first, with its date. With no posts it says "No posts yet." and nothing more.
 - The sidebar has the same three sections with the same pages under them. Blog's dot is yellow, with
   a thin ring so it shows on white.

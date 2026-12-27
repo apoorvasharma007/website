@@ -441,6 +441,76 @@ test('Home shows the short line of each section, and the section page opens with
   }
 });
 
+test('list rows light exactly like the Home row of their section, and chapter rows keep the grey plate', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const look = (el: Element) => {
+    const css = getComputedStyle(el, '::before');
+    return { image: css.backgroundImage, plate: css.backgroundColor, radius: css.borderRadius, transform: css.transform, duration: css.transitionDuration, shadow: css.boxShadow };
+  };
+  for (const [side, path] of [['tech', '/tech/'], ['fit', '/fitness/'], ['blog', '/blog/']]) {
+    await page.goto('/');
+    const home = await page.locator(`.rows .row[data-side="${side}"]`).evaluate(look);
+    expect(home).toMatchObject({ plate: 'rgba(0, 0, 0, 0)', radius: '0px', transform: 'none', duration: '0.5s', shadow: 'none' });
+    expect(home.image).toContain('linear-gradient(90deg');
+    await page.goto(path);
+    const row = page.locator('.items a.entry').first();
+    expect(await row.evaluate(look), path).toEqual(home);
+    const light = () => row.evaluate((el) => getComputedStyle(el, '::before').opacity);
+    expect(await light(), path).toBe('0');
+    await row.hover();
+    await expect.poll(light, path).toBe('1');
+    await page.mouse.move(0, 0);
+    await expect.poll(light, path).toBe('0');
+    await page.keyboard.press('Tab');
+    await row.focus();
+    await expect.poll(light, path).toBe('1');
+  }
+  await page.goto('/fitness/');
+  const soon = page.locator('.entry.soon').first();
+  await soon.hover();
+  expect(await soon.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
+
+  await page.goto('/tech/knowledge-base/system-design/');
+  const chapterRow = await page.locator('.items a.entry').first().evaluate(look);
+  expect(chapterRow.image).toBe('none');
+  expect(chapterRow.plate).not.toBe('rgba(0, 0, 0, 0)');
+  expect(chapterRow.radius).toBe('12px');
+});
+
+test('on a touch screen no list row lights or moves while scrolling, and a press lights it at once', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 600 } });
+  const page = await context.newPage();
+  for (const [path, selector] of [['/', '.rows .row'], ['/fitness/', '.items .entry']]) {
+    await page.goto(path);
+    const rows = page.locator(selector);
+    for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+      await page.evaluate((s) => scrollTo({ top: s * document.documentElement.scrollHeight, behavior: 'instant' }), share);
+      await page.waitForTimeout(100);
+      const changed = await rows.evaluateAll((all) =>
+        all.filter((el) => {
+          const light = getComputedStyle(el, '::before');
+          const lit = light.content !== 'none' && light.opacity !== '0';
+          return lit || [el, ...el.children].some((e) => getComputedStyle(e).transform !== 'none' || getComputedStyle(e).animationName !== 'none');
+        }).length,
+      );
+      expect(changed, `${path} at ${share}`).toBe(0);
+    }
+    const row = rows.first();
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.boundingBox())!;
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    const pressed = await row.evaluate((el) => {
+      const css = getComputedStyle(el, '::before');
+      return { opacity: css.opacity, duration: css.transitionDuration, transform: css.transform };
+    });
+    expect(pressed, path).toEqual({ opacity: '1', duration: '0s', transform: 'none' });
+    await page.mouse.move(box.x + 20, 5);
+    await page.mouse.up();
+  }
+  await context.close();
+});
+
 test('a row has a pressed glow for touch and no row is lit by scrolling', async ({ page }) => {
   await page.goto('/');
   const pressed = await page.evaluate(() =>

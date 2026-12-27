@@ -33,7 +33,7 @@ const intro = sideRows.find((row) => row.side === side)!.overview;
     {
       items.length > 0 ? (
         <ItemList>
-          {items.map((item) => <ItemRow {...item} />)}
+          {items.map((item) => <ItemRow {...item} lit />)}
         </ItemList>
       ) : (
         <p class="empty">No posts yet.</p>
